@@ -91,6 +91,8 @@ function useRows(result: MatchResult): Row[] {
             if (e.execute) parts.push(L('execute'));
             if (e.pack) parts.push(L('pack', { n: e.pack }));
             if (e.undying) parts.push(L('undying'));
+            if (e.momentum) parts.push(L('momentum', { n: e.momentum }));
+            if (e.drank) parts.push(L('drank', { n: e.drank }));
             if (e.healed) parts.push(L('lifesteal', { n: e.healed }));
             if (!e.decoy) parts.push(L('hpLeft', { n: e.targetHp }));
           }
@@ -184,6 +186,26 @@ function useRows(result: MatchResult): Row[] {
           break;
         case 'transform':
           act({ round: e.round, side: sideOf(e.actor), actor: e.actor, action: L('transform'), result: ef(e.effect), tone: 'info' });
+          break;
+        case 'displace':
+          act({ round: e.round, side: sideOf(e.actor), actor: e.actor, action: ab(e.ability), target: e.target, result: L(e.line === 'front' ? 'pull' : 'push'), tone: 'info', effect: true });
+          break;
+        case 'splash': {
+          // Shelter: the guardian takes the hit; strings and swarms: the creature behind them deals it.
+          const shelter = e.cause === 'shelter';
+          const action = shelter ? L('shelter', { name: name(e.via) }) : e.cause === 'echo' ? L('echo', { name: name(e.via) }) : L('burst');
+          const who = shelter ? e.target : e.actor;
+          act({ round: e.round, side: sideOf(who), actor: who, action, target: shelter ? undefined : e.target, result: `${L('hit', { n: e.amount })}, ${L('hpLeft', { n: e.hp })}`, tone: '', ids: [e.actor, e.target, ...(e.via ? [e.via] : [])] });
+          break;
+        }
+        case 'tempo':
+          act({ round: e.round, side: sideOf(e.actor), actor: e.actor, action: ab(e.ability), target: e.target, result: L(e.shift > 0 ? 'tempoSlow' : 'tempoQuick', { n: Math.abs(e.shift) }), tone: 'info', effect: true });
+          break;
+        case 'frenzy':
+          act({ round: e.round, side: sideOf(e.actor), actor: e.actor, action: L('frenzy'), result: '', tone: 'info' });
+          break;
+        case 'warded':
+          act({ round: e.round, side: sideOf(e.target), actor: e.target, action: e.effect ? L('warded', { effect: ef(e.effect) }) : L('wardedTempo'), result: name(e.by), tone: 'good', ids: [e.target, e.by] });
           break;
         case 'drain':
           act({ round: e.round, side: sideOf(e.actor), actor: e.actor, action: ab(e.ability), target: e.target, result: L('drain', { n: e.amount, s: e.stamina }), tone: 'info' });

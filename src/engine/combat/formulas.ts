@@ -71,11 +71,39 @@ export function effectMod(c: Combatant, key: keyof EffectMods): number {
   return v;
 }
 
-export type EffectFlag = 'silence' | 'taunt' | 'hidden' | 'undying' | 'charm' | 'images' | 'burrowed' | 'steadfast';
+export type EffectFlag = 'silence' | 'taunt' | 'hidden' | 'undying' | 'charm' | 'images' | 'burrowed' | 'steadfast' | 'killRush' | 'necrosis' | 'ward';
 
 /** Does any effect on the creature carry this flag (silence, provocation, camouflage, undying…)? */
 export function hasEffectFlag(c: Combatant, flag: EffectFlag): boolean {
   return c.effects.some((e) => EFFECTS[e.id]?.[flag]);
+}
+
+/** Largest value of a numeric effect property on the creature (strings' echo share; 0 when none). */
+export function effectValue(c: Combatant, key: 'link' | 'deathBurst'): number {
+  let v = 0;
+  for (const e of c.effects) v = Math.max(v, EFFECTS[e.id]?.[key] ?? 0);
+  return v;
+}
+
+/** Does the creature drink this element (its attacks heal it)? */
+export function drinks(c: Combatant, element: string): boolean {
+  return c.effects.some((e) => EFFECTS[e.id]?.absorb === element);
+}
+
+/** Can a grasp or a toss move this creature? */
+export function displaceable(c: Combatant, cfg: GameConfig): boolean {
+  return !cfg.combat.damage.displaceImmune.includes(c.size) && !hasEffectFlag(c, 'burrowed');
+}
+
+/** Momentum bonus of an ability on a target: blows in a row already landed on it, capped. */
+export function momentumMult(ability: AbilityDef, attacker: Combatant, target: Combatant, cfg: GameConfig): number {
+  if (!ability.momentum || attacker.streak?.target !== target.id) return 1;
+  return 1 + ability.momentum * Math.min(attacker.streak.n, cfg.combat.damage.momentumMax);
+}
+
+/** Uses left of a limited ability (Infinity when unlimited). */
+export function chargesLeft(c: Combatant, ability: AbilityDef): number {
+  return ability.charges ? ability.charges - (c.uses?.[ability.id] ?? 0) : Infinity;
 }
 
 /** Enemies an attack can reach at all: a burrowed creature is out of reach of everything. */

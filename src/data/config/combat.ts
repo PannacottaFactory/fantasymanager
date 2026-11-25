@@ -93,6 +93,14 @@ export const COMBAT_CONFIG = {
     chainFalloff: 0.7,
     /** Steadfast creatures (two heads): harmful stuns, freezes and charms land this fraction of the time. */
     steadfastMult: 0.5,
+    /** Momentum abilities count at most this many blows in a row on the same target. */
+    momentumMax: 3,
+    /** A creature drinking an element heals this fraction of the damage the blow would have dealt. */
+    absorbHeal: 0.5,
+    /** Sizes that grasps and tosses cannot move. */
+    displaceImmune: ['huge'] as SizeClass[],
+    /** Chance (× 1 − focus × 0.015) that a tempo ability lands on an enemy. */
+    tempoChance: 0.9,
     /** Physical mitigation per point of toughness. */
     physMitigationPerToughness: 0.017,
     /** Front-line armour per point of courage above 10. */

@@ -65,7 +65,11 @@ function SkillRow({ c, r, cast }: { c: CombatantView; r: RosterEntry; cast: Card
       {c.abilities.map((id) => {
         const def = ABILITIES[id];
         if (!def) return null;
-        const cd = Math.min(c.cooldowns[id] ?? 0, def.cooldown);
+        // (+1 pending until the end of the round; a tempo can push it past the usual length)
+        const raw = c.cooldowns[id] ?? 0;
+        const cd = raw > def.cooldown + 1 ? raw - 1 : Math.min(raw, def.cooldown);
+        // Limited ammunition: uses left (spent = greyed out like a cooldown).
+        const left = def.charges ? def.charges - (c.uses?.[id] ?? 0) : undefined;
         const tired = def.staminaCost > c.stamina;
         const name = abilityText(id, lang).name;
         const title = cd > 0 ? t('ab.recharging', { name, n: cd }) : tired ? t('ab.tooTired', { name, cost: def.staminaCost }) : t('ab.ready', { name });
@@ -73,8 +77,8 @@ function SkillRow({ c, r, cast }: { c: CombatantView; r: RosterEntry; cast: Card
         return (
           <span
             key={used ? `${id}-${cast.nonce}` : id}
-            className={`skill ${cd > 0 ? 'cd' : ''} ${tired && cd === 0 ? 'tired' : ''} ${used ? 'used' : ''}`}
-            style={{ ['--c' as string]: abilityColor(id, els), ['--cd' as string]: def.cooldown ? cd / def.cooldown : 0 }}
+            className={`skill ${cd > 0 || left === 0 ? 'cd' : ''} ${tired && cd === 0 ? 'tired' : ''} ${used ? 'used' : ''}`}
+            style={{ ['--c' as string]: abilityColor(id, els), ['--cd' as string]: def.cooldown ? Math.min(1, cd / def.cooldown) : 0 }}
             aria-label={title}
             onMouseEnter={(e) => setTip({ id, rect: e.currentTarget.getBoundingClientRect() })}
           >
@@ -83,6 +87,11 @@ function SkillRow({ c, r, cast }: { c: CombatantView; r: RosterEntry; cast: Card
             </i>
             <span className="label">{name}</span>
             {cd > 0 && <b className="cdn">{cd}</b>}
+            {left !== undefined && cd === 0 && (
+              <b className="chg" title={t('ab.charges.left', { n: left })}>
+                ×{left}
+              </b>
+            )}
           </span>
         );
       })}
@@ -97,6 +106,8 @@ const AURA: Record<string, string> = {
   regenerating: 'regen', rallied: 'rally', hexed: 'curse', frailty: 'curse', blighted: 'curse', jinxed: 'curse', sapped: 'sapped',
   charmed: 'charm', possessed: 'charm', 'ticking-bomb': 'bomb', 'seed-pod': 'bomb', haunted: 'bomb', 'last-stand': 'undying', vowed: 'undying',
   burrowed: 'burrow', submerged: 'burrow', 'mirror-images': 'images', 'sticky-hide': 'riposte', parrying: 'riposte',
+  inked: 'ink', necrotic: 'necro', strung: 'strings', sealed: 'ward', sheltered: 'shelter', 'rolled-up': 'stone', unstoppable: 'rally',
+  forewarned: 'evasive',
 };
 function auras(c: CombatantView): string[] {
   if (c.state !== 'active') return [];

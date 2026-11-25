@@ -58,7 +58,9 @@ export type MarkKind =
   | 'silence' | 'taunt' | 'camo' | 'corrode' | 'mirror'
   | 'drain' | 'siphon' | 'thorns' | 'reflect' | 'cleanse' | 'guard' | 'rest' | 'transform' | 'sacrifice' | 'flee'
   | 'hesitate' | 'swapIn' | 'exhausted' | 'execute' | 'ambush' | 'pack'
-  | 'charm' | 'bomb' | 'blast' | 'images' | 'imagePop' | 'undying' | 'burrow' | 'riposte' | 'dispel';
+  | 'charm' | 'bomb' | 'blast' | 'images' | 'imagePop' | 'undying' | 'burrow' | 'riposte' | 'dispel'
+  | 'pull' | 'push' | 'shelter' | 'echo' | 'swarm' | 'tempoSlow' | 'tempoQuick' | 'frenzy' | 'ward' | 'wardBlock'
+  | 'ink' | 'necro' | 'strings' | 'drink' | 'momentum';
 export interface Mark {
   id: string;
   kind: MarkKind;
@@ -81,6 +83,8 @@ const EFFECT_MARK: Record<string, MarkKind> = {
   'spell-mirror': 'mirror', 'mirror-hide': 'mirror',
   charmed: 'charm', possessed: 'charm', 'ticking-bomb': 'bomb', 'seed-pod': 'bomb', haunted: 'bomb', 'mirror-images': 'images',
   'last-stand': 'undying', vowed: 'undying', 'fey-flight': 'evasive', burrowed: 'burrow', submerged: 'burrow', 'sticky-hide': 'riposte', parrying: 'riposte',
+  inked: 'ink', sheltered: 'shelter', unstoppable: 'rage', forewarned: 'evasive', necrotic: 'necro', strung: 'strings', sealed: 'ward',
+  'rolled-up': 'stone',
 };
 export function effectMark(effect: string): MarkKind | undefined {
   return EFFECT_MARK[effect];
@@ -146,7 +150,16 @@ export function lineTone(e: MatchEvent): LineTone | undefined {
       return 'debuff';
     case 'thorns':
     case 'sacrifice':
+    case 'splash':
       return 'dot';
+    case 'displace':
+      return 'debuff';
+    case 'tempo':
+      return e.shift > 0 ? 'debuff' : 'buff';
+    case 'warded':
+      return 'buff';
+    case 'frenzy':
+      return 'crit';
     case 'revive':
       return 'buff';
     case 'effectApplied': {
@@ -206,7 +219,11 @@ export function addEventFx(
       if (e.kind === 'melee') batch.lunge = ['charge', 'quake', 'sweep'].includes(abilityMotif(e.ability)) ? 'big' : 'small';
       shoot(e.actor, e.target, e.ability, e.kind === 'melee' ? 'melee' : e.kind === 'ranged' ? 'ranged' : 'spell', !e.hit, e.crit, e.aoe);
       if (!e.hit) put(e.target, 'miss', missLabel);
-      else {
+      else if (e.drank) {
+        // It drank the blow.
+        put(e.target, 'heal', `+${e.drank}`);
+        mark({ id: e.target, kind: 'drink', from: e.actor });
+      } else {
         const edge = elementEdge(e);
         const el = shotElement(e.ability, elementsOf, e.actor);
         put(e.target, e.crit ? 'crit' : 'hit', `-${e.damage}`, edge ? { elem: edge, elemColor: el !== 'physical' ? ELEMENTS[el].color : undefined } : undefined);
@@ -218,6 +235,7 @@ export function addEventFx(
       if (e.hit && e.execute) mark({ id: e.target, kind: 'execute' });
       if (e.hit && e.ambush) mark({ id: e.target, kind: 'ambush' });
       if (e.hit && e.pack) mark({ id: e.target, kind: 'pack', stacks: e.pack });
+      if (e.hit && e.momentum) mark({ id: e.target, kind: 'momentum', stacks: e.momentum });
       // A double burst instead of the creature; a riposte; a blow that should have felled it; a charmed creature.
       if (e.decoy) mark({ id: e.target, kind: 'imagePop' });
       if (e.riposte) mark({ id: e.actor, kind: 'riposte', tick: true });
@@ -260,6 +278,28 @@ export function addEventFx(
     case 'sacrifice':
       put(e.actor, 'dot', `-${e.amount}`);
       mark({ id: e.actor, kind: 'sacrifice' });
+      break;
+    case 'displace':
+      put(e.target, 'debuff', '');
+      mark({ id: e.target, kind: e.line === 'front' ? 'pull' : 'push', from: e.actor });
+      break;
+    case 'splash':
+      put(e.target, 'dot', `-${e.amount}`);
+      // Shelter: from the ally to its guardian; strings: from the creature struck; swarm: from the fallen hive.
+      mark({ id: e.target, kind: e.cause === 'shelter' ? 'shelter' : e.cause === 'echo' ? 'echo' : 'swarm', from: e.via ?? e.actor, tick: true });
+      break;
+    case 'tempo':
+      put(e.target, e.shift > 0 ? 'debuff' : 'buff', '');
+      mark({ id: e.target, kind: e.shift > 0 ? 'tempoSlow' : 'tempoQuick' });
+      break;
+    case 'frenzy':
+      batch.actor = { id: e.actor, nonce: ++counter };
+      batch.lunge = 'none';
+      mark({ id: e.actor, kind: 'frenzy' });
+      break;
+    case 'warded':
+      put(e.target, 'buff', '');
+      mark({ id: e.target, kind: 'wardBlock' });
       break;
     case 'revive':
       if (e.by && e.ability) {

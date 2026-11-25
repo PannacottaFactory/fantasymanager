@@ -165,6 +165,18 @@ export function buildReport(result: MatchResult, perspective: Side, cfg: GameCon
         // (a 'cleanse' always follows the heal/buff of the same ability, already counted)
         st(e.actor).abilitiesUsed[e.ability] = (st(e.actor).abilitiesUsed[e.ability] ?? 0) + 1;
         break;
+      case 'splash': {
+        // Passed-on damage (shelter, strings, burst): credited to the creature behind it, unless on its own side.
+        const t = st(e.target);
+        t.damageTaken += e.amount;
+        teams[t.side].damageTaken += e.amount;
+        const a = st(e.actor);
+        if (a.side !== t.side) {
+          a.damageDealt += e.amount;
+          teams[a.side].damageDealt += e.amount;
+        }
+        break;
+      }
       case 'thorns': {
         st(e.actor).damageDealt += e.amount;
         st(e.target).damageTaken += e.amount;

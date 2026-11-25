@@ -19,7 +19,7 @@ import { SPECIES } from '../../data/species.ts';
 import { TRAITS } from '../../data/traits.ts';
 import { ATTRIBUTE_KEYS, type Attributes } from '../../data/attributes.ts';
 import { DEFAULT_CONFIG, type GameConfig } from '../../data/config/index.ts';
-import type { AbilityDef } from '../../data/schema.ts';
+import type { AbilityDef, EffectDef } from '../../data/schema.ts';
 import type { ArenaCondition, ArenaConditionId } from '../../data/config/arena.ts';
 import { bestRole, getAbilities, maxHp, maxStamina, roleFit } from '../creature/derived.ts';
 import { relationMorale } from '../club/relations.ts';
@@ -51,6 +51,10 @@ import {
   initiative,
   interceptChance,
   coverPoints,
+  displaceable,
+  drinks,
+  effectValue,
+  momentumMult,
   mitigation,
   rawDamage,
   resolveElement,
@@ -109,6 +113,9 @@ export class Combat {
   private hitThisRound = new Map<string, Set<string>>();
   /** Defenders that already struck back during the current action (one riposte per action). */
   private riposted = new Set<string>();
+  /** Creature whose turn is being played, and the foes it knocked out in it (blood scent). */
+  private acting: string | null = null;
+  private kills = 0;
   private readonly ai: AiContext;
   /** What a charmed creature sees: its own allies as the foes. */
   private readonly charmedAi: AiContext;
@@ -509,10 +516,15 @@ export class Combat {
           }
           this.checkTransform(c);
         } else if (def.kind === 'hot') {
-          const heal = Math.min(c.maxHp - c.hp, Math.round(c.maxHp * (def.magnitude ?? 0) * effectMod(c, 'healingTaken') * (this.arena?.healing ?? 1)));
-          if (heal > 0) {
-            c.hp += heal;
-            this.emit({ type: 'effectTick', round: this.round, target: c.id, effect: e.id, amount: heal, hp: c.hp });
+          // Necrosis: the regeneration rots instead.
+          if (hasEffectFlag(c, 'necrosis')) {
+            if (this.rot(c, c.maxHp * (def.magnitude ?? 0) * effectMod(c, 'healingTaken') * (this.arena?.healing ?? 1))) break;
+          } else {
+            const heal = Math.min(c.maxHp - c.hp, Math.round(c.maxHp * (def.magnitude ?? 0) * effectMod(c, 'healingTaken') * (this.arena?.healing ?? 1)));
+            if (heal > 0) {
+              c.hp += heal;
+              this.emit({ type: 'effectTick', round: this.round, target: c.id, effect: e.id, amount: heal, hp: c.hp });
+            }
           }
         }
         if (def.moralePerRound) this.changeMorale(c, def.moralePerRound);
@@ -675,7 +687,21 @@ export class Combat {
         this.emit({ type: 'disobey', round: this.round, actor: actor.id, ordered: wanted.target.id, chose: action.target.id });
       }
     }
+    this.acting = actor.id;
+    this.kills = 0;
     this.execute(actor, action);
+    this.maybeRush(actor, priority);
+    this.acting = null;
+  }
+
+  /** Blood scent: a creature that knocked out a foe in its turn acts again at once (once a round). */
+  private maybeRush(actor: Combatant, priority: TeamOrders['target']) {
+    if (!this.kills || actor.state !== 'active' || actor.rushRound === this.round || !hasEffectFlag(actor, 'killRush')) return;
+    if (!this.active(other(actor.side)).length) return;
+    actor.rushRound = this.round;
+    this.kills = 0;
+    this.emit({ type: 'frenzy', round: this.round, actor: actor.id });
+    this.execute(actor, chooseAction(this.ai, actor, { priority, attackOnly: true }));
   }
 
   private execute(actor: Combatant, action: ChosenAction, charmed = false) {
@@ -700,6 +726,7 @@ export class Combat {
     const before = actor.stamina;
     actor.stamina = Math.max(0, actor.stamina - staminaCost(actor, ability, orders, cfg) * arenaCostMult(this.arena));
     if (ability.cooldown > 0) actor.cooldowns[ability.id] = ability.cooldown + 1; // +1: decremented at end of this round
+    if (ability.charges) (actor.uses ??= {})[ability.id] = (actor.uses[ability.id] ?? 0) + 1;
     this.emitSpend(actor, ability.id, before, ability.cooldown);
     if (ability.hpCost) {
       const pay = Math.max(0, Math.min(Math.round(actor.maxHp * ability.hpCost), Math.ceil(actor.hp) - 1));
@@ -765,12 +792,19 @@ export class Combat {
         const targets = ability.target === 'self' ? [actor] : ability.target === 'allAllies' ? allies : action.target ? [action.target] : [];
         if (ability.kind === 'heal') {
           for (const t of targets) {
+            // A purifying heal clears the rot before it lands.
+            if (ability.cleanse && hasEffectFlag(t, 'necrosis')) this.cleanse(actor, ability, t);
             const roll = healAmount(actor, ability, cfg) * this.rng.range(0.9, 1.1) * effectMod(t, 'healingTaken') * (this.arena?.healing ?? 1);
-            const amount = Math.round(Math.min(t.maxHp - t.hp, roll));
-            t.hp += amount;
-            this.emit({ type: 'heal', round: this.round, actor: actor.id, target: t.id, ability: ability.id, amount, targetHp: Math.round(t.hp) });
-            if (ability.cleanse) this.cleanse(actor, ability, t);
-            this.stopOnHeal(t);
+            if (hasEffectFlag(t, 'necrosis')) {
+              // Necrosis: the heal hurts instead.
+              if (this.rot(t, roll)) continue;
+            } else {
+              const amount = Math.round(Math.min(t.maxHp - t.hp, roll));
+              t.hp += amount;
+              this.emit({ type: 'heal', round: this.round, actor: actor.id, target: t.id, ability: ability.id, amount, targetHp: Math.round(t.hp) });
+              if (ability.cleanse) this.cleanse(actor, ability, t);
+              this.stopOnHeal(t);
+            }
             this.applyAbilityEffects(actor, ability, t, 'target');
           }
         } else {
@@ -778,6 +812,8 @@ export class Combat {
           for (const t of targets) {
             if (ability.cleanse) this.cleanse(actor, ability, t);
             this.applyAbilityEffects(actor, ability, t, 'target');
+            // Tempo: the allies' skills come back sooner.
+            if ((ability.cooldownShift ?? 0) < 0) this.shiftCooldowns(actor, ability, t);
           }
         }
         this.applyAbilityEffects(actor, ability, actor, 'self');
@@ -799,6 +835,7 @@ export class Combat {
       }
       if ((ability.dispel || ability.steal) && this.dispel(actor, ability, t)) hit = true;
       if (this.applyAbilityEffects(actor, ability, t, 'target')) hit = true;
+      if ((ability.cooldownShift ?? 0) > 0 && this.shiftCooldowns(actor, ability, t)) hit = true;
       if (ability.staminaDrain && this.drainStamina(actor, ability, t)) hit = true;
       if (hit) affected.push(t.id);
     }
@@ -817,6 +854,8 @@ export class Combat {
       // Two heads: one always keeps watch against stuns and charms.
       if (!def.beneficial && (def.kind === 'stun' || def.charm) && hasEffectFlag(target, 'steadfast')) p *= this.cfg.combat.damage.steadfastMult;
       if (this.rng.chance(p)) {
+        // A ward blocks the next harmful effect an enemy lays.
+        if (!def.beneficial && target.side !== actor.side && this.ward(target, actor, ref.effect)) continue;
         this.addEffect(target, ref.effect, ref.duration ?? def.defaultDuration, actor.id, false, ref.stacks ?? 1);
         any = true;
       }
@@ -981,8 +1020,24 @@ export class Combat {
     dmg *= coverMult(kind, target, this.coverPoints(target.side), cfg);
     const pack = ability.pack ? this.ai.alliesOn(actor, target) : 0;
     dmg *= packMult(ability, pack, cfg);
+    // Momentum: every blow in a row on the same target lands harder.
+    const mom = momentumMult(ability, actor, target, cfg);
+    const streak = mom > 1 ? Math.min(actor.streak!.n, d.momentumMax) : 0;
+    dmg *= mom;
     dmg *= 1 - mitigation(target, kind, this.sides[target.side].orders, cfg);
     let damage = Math.max(1, Math.round(dmg));
+
+    // A creature that drinks this element heals instead (a rotting one is hurt all the same).
+    if (element !== 'physical' && drinks(target, element)) {
+      const roll = damage * d.absorbHeal * effectMod(target, 'healingTaken') * (this.arena?.healing ?? 1);
+      const rotting = hasEffectFlag(target, 'necrosis');
+      const drank = rotting ? 0 : Math.round(Math.min(target.maxHp - target.hp, roll));
+      target.hp += drank;
+      this.emit({ ...base, hit: true, damage: 0, crit, elementMult: round(elementMult, 2), absorbed: 0, targetHp: Math.round(target.hp), ...(drank > 0 ? { drank } : {}) });
+      if (rotting) this.rot(target, roll);
+      this.maybeRiposte(actor, target, kind, aoe, opts);
+      return;
+    }
 
     let absorbed = 0;
     const shield = target.effects.find((e) => e.shieldHp && e.shieldHp > 0);
@@ -995,6 +1050,18 @@ export class Combat {
         this.emit({ type: 'effectExpired', round: this.round, target: target.id, effect: shield.id });
       }
     }
+    // Shelter: a guardian of the target's side takes part of the blow under its shell.
+    let guardian: Combatant | undefined;
+    let sheltered = 0;
+    if (damage > 0 && target.side !== actor.side) {
+      const sh = target.effects.find((e) => EFFECTS[e.id]?.shelter && e.sourceId && e.sourceId !== target.id);
+      const g = sh ? this.byId.get(sh.sourceId!) : undefined;
+      if (g && g.state === 'active' && g.side === target.side) {
+        guardian = g;
+        sheltered = Math.round(damage * EFFECTS[sh!.id]!.shelter!);
+        damage -= sheltered;
+      }
+    }
     const room = this.lethalRoom(target);
     const held = damage >= target.hp && room < target.hp;
     const real = Math.min(damage, room);
@@ -1004,17 +1071,34 @@ export class Combat {
     target.lastDamageElement = element;
 
     let healed: number | undefined;
+    let rotted = 0;
     if (ability.lifesteal && real > 0) {
-      healed = Math.round(Math.min(actor.maxHp - actor.hp, real * ability.lifesteal * effectMod(actor, 'healingTaken') * (this.arena?.healing ?? 1)));
-      actor.hp += healed;
+      const drain = real * ability.lifesteal * effectMod(actor, 'healingTaken') * (this.arena?.healing ?? 1);
+      // Necrosis: the stolen life rots in the attacker.
+      if (hasEffectFlag(actor, 'necrosis')) rotted = drain;
+      else {
+        healed = Math.round(Math.min(actor.maxHp - actor.hp, drain));
+        actor.hp += healed;
+      }
     }
+    if (ability.momentum) actor.streak = { target: target.id, n: actor.streak?.target === target.id ? actor.streak.n + 1 : 1 };
 
     if (target.side !== actor.side) {
       if (!this.hitThisRound.has(target.id)) this.hitThisRound.set(target.id, new Set());
       this.hitThisRound.get(target.id)!.add(actor.id);
     }
 
-    this.emit({ ...base, hit: true, damage: real, crit, elementMult: round(elementMult, 2), absorbed, targetHp: Math.round(target.hp), healed, ...(exec > 1 ? { execute: true } : {}), ...(pack > 0 ? { pack } : {}), ...(held ? { undying: true } : {}) });
+    this.emit({ ...base, hit: true, damage: real, crit, elementMult: round(elementMult, 2), absorbed, targetHp: Math.round(target.hp), healed, ...(exec > 1 ? { execute: true } : {}), ...(pack > 0 ? { pack } : {}), ...(held ? { undying: true } : {}), ...(streak > 0 ? { momentum: streak } : {}) });
+    if (rotted > 0) this.rot(actor, rotted);
+    // The guardian's armour softens its share.
+    if (guardian && sheltered > 0) {
+      this.splash(actor, guardian, Math.round(sheltered * (1 - mitigation(guardian, kind, this.sides[guardian.side].orders, cfg))), 'shelter', target.id);
+    }
+    // Strings: the blow echoes onto every other strung creature of the target's side.
+    const echo = real > 0 ? effectValue(target, 'link') : 0;
+    if (echo > 0) {
+      for (const o of this.active(target.side)) if (o !== target && effectValue(o, 'link') > 0) this.splash(actor, o, Math.round(real * echo), 'echo', target.id);
+    }
     // Thorns: part of a melee blow comes back to the attacker.
     const thorns = kind === 'melee' && real > 0 ? Math.round(real * effectMod(target, 'thorns')) : 0;
     if (thorns > 0) this.reflect(target, actor, thorns);
@@ -1037,6 +1121,7 @@ export class Combat {
     if (ability.staminaDrain) this.drainStamina(actor, ability, target);
     if (ability.dispel || ability.steal) this.dispel(actor, ability, target);
     this.applyAbilityEffects(actor, ability, target, 'target');
+    if ((ability.pull || ability.push) && target.side !== actor.side) this.displace(actor, ability, target);
     if (!aoe && actor.state === 'active') this.applyAbilityEffects(actor, ability, actor, 'self');
     this.checkLowHpRage(target);
     this.checkTransform(target);
@@ -1189,11 +1274,14 @@ export class Combat {
       this.emit({ type: 'revive', round: this.round, target: target.id, effect: revive.id, hp: target.hp });
       return;
     }
+    // A living hive bursts open when it falls.
+    const burster = target.effects.find((e) => EFFECTS[e.id]?.deathBurst);
     target.hp = 0;
     target.state = 'ko';
     target.leftRound = this.round;
     target.effects = [];
     this.emit({ type: 'ko', round: this.round, target: target.id, by: by?.id });
+    if (by && by.id === this.acting && by.side !== target.side) this.kills++;
     this.maybeInjure(target, cfg.combat.injury.onKo);
     const m = cfg.combat.morale;
     for (const ally of this.active(target.side)) {
@@ -1208,6 +1296,96 @@ export class Combat {
       }
     }
     for (const enemy of this.active(other(target.side))) this.changeMorale(enemy, m.enemyKo);
+    if (burster) this.burst(target, EFFECTS[burster.id]!);
+  }
+
+  /** Death burst: the swarm of a fallen creature hits every enemy on the field (armour does not help). */
+  private burst(from: Combatant, def: EffectDef) {
+    const amount = Math.max(1, Math.round(from.maxHp * (def.deathBurst ?? 0)));
+    for (const e of this.active(other(from.side))) {
+      this.splash(from, e, amount, 'burst');
+      if (def.burstEffect && e.state === 'active' && !this.ward(e, from, def.burstEffect)) {
+        this.addEffect(e, def.burstEffect, EFFECTS[def.burstEffect]?.defaultDuration ?? 2, from.id);
+      }
+    }
+  }
+
+  /** Damage passed on to another creature (shelter, strings, burst): no roll, no armour. `by` is credited. */
+  private splash(by: Combatant, target: Combatant, amount: number, cause: 'shelter' | 'echo' | 'burst', via?: string) {
+    if (target.state !== 'active' || amount <= 0) return;
+    const real = Math.min(amount, this.lethalRoom(target));
+    if (real <= 0) return;
+    target.hp -= real;
+    if (by.side !== target.side) by.damageDealt += real;
+    this.emit({ type: 'splash', round: this.round, actor: by.id, target: target.id, amount: real, hp: Math.round(target.hp), cause, ...(via ? { via } : {}) });
+    if (target.hp <= 0) this.knockOut(target, by);
+    else this.checkTransform(target);
+  }
+
+  /** Necrosis: healing that hurts instead. Returns true if it knocked the creature out. */
+  private rot(c: Combatant, amount: number): boolean {
+    const fx = c.effects.find((e) => EFFECTS[e.id]?.necrosis);
+    if (!fx || c.state !== 'active') return false;
+    const real = Math.min(Math.max(1, Math.round(amount)), this.lethalRoom(c));
+    if (real <= 0) return false;
+    c.hp -= real;
+    const src = fx.sourceId ? this.byId.get(fx.sourceId) : undefined;
+    if (src && src.side !== c.side) src.damageDealt += real;
+    this.emit({ type: 'effectTick', round: this.round, target: c.id, effect: fx.id, amount: -real, hp: c.hp });
+    if (c.hp <= 0) {
+      this.knockOut(c, src);
+      return true;
+    }
+    this.checkTransform(c);
+    return false;
+  }
+
+  /** Grasp (back line → front line) or toss (front line → back line); huge or burrowed creatures stay put. */
+  private displace(actor: Combatant, ability: AbilityDef, t: Combatant) {
+    const to = ability.pull ? 'front' : 'back';
+    if (t.state !== 'active' || t.line === to || !displaceable(t, this.cfg)) return;
+    t.line = to;
+    this.emit({ type: 'displace', round: this.round, actor: actor.id, target: t.id, ability: ability.id, line: to });
+  }
+
+  /**
+   * Tempo: rounds added to an enemy's skill cooldowns (resisted with focus, blocked by a ward) or taken off an
+   * ally's. Returns true if any cooldown moved.
+   */
+  private shiftCooldowns(actor: Combatant, ability: AbilityDef, t: Combatant): boolean {
+    const shift = ability.cooldownShift ?? 0;
+    if (!shift || t.state !== 'active') return false;
+    if (t.side !== actor.side && shift > 0) {
+      if (!this.rng.chance(this.cfg.combat.damage.tempoChance * (1 - t.attrs.focus * 0.015))) return false;
+      if (this.ward(t, actor, null)) return false;
+    }
+    let moved = false;
+    for (const id of t.abilities) {
+      const ab = ABILITIES[id];
+      if (!ab || ab.cooldown <= 0) continue;
+      const cur = t.cooldowns[id] ?? 0;
+      const next = Math.max(0, cur + shift);
+      if (next === cur) continue;
+      t.cooldowns[id] = next;
+      moved = true;
+    }
+    if (!moved) return false;
+    const cooldowns = Object.fromEntries(Object.entries(t.cooldowns).filter(([, v]) => v > 0));
+    this.emit({ type: 'tempo', round: this.round, actor: actor.id, target: t.id, ability: ability.id, shift, cooldowns });
+    return true;
+  }
+
+  /** A ward spends one stack to block a harmful effect (or a tempo, `effect` null) an enemy lays. Returns true if blocked. */
+  private ward(target: Combatant, by: Combatant, effect: string | null): boolean {
+    const w = target.effects.find((e) => EFFECTS[e.id]?.ward);
+    if (!w) return false;
+    w.stacks = (w.stacks ?? 1) - 1;
+    this.emit({ type: 'warded', round: this.round, target: target.id, by: by.id, ward: w.id, effect });
+    if (w.stacks <= 0) {
+      target.effects = target.effects.filter((e) => e !== w);
+      this.emit({ type: 'effectExpired', round: this.round, target: target.id, effect: w.id });
+    }
+    return true;
   }
 
   private maybeInjure(c: Combatant, baseChance: number) {

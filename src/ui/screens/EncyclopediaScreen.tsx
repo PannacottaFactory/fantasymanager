@@ -542,6 +542,12 @@ export function AbilityEntry({ id, go }: { id: string; go: (l: Link) => void }) 
   if (a.steal) special.push(e('spec.steal'));
   else if (a.dispel) special.push(e('spec.dispel'));
   if (a.raise) special.push(e('spec.raise', { v: pct(a.raise, false) }));
+  if (a.pull) special.push(e('spec.pull'));
+  if (a.push) special.push(e('spec.push'));
+  if (a.charges) special.push(e('spec.charges', { n: a.charges }));
+  if (a.momentum) special.push(e('spec.momentum', { v: pct(a.momentum, false), n: cfg.combat.damage.momentumMax }));
+  if ((a.cooldownShift ?? 0) > 0) special.push(e('spec.tempoSlow', { n: a.cooldownShift! }));
+  if ((a.cooldownShift ?? 0) < 0) special.push(e('spec.tempoQuick', { n: -a.cooldownShift! }));
   if (a.pack) special.push(e('spec.pack', { v: pct(a.pack, false), max: cfg.combat.damage.packMax }));
   if (a.hpCost) special.push(e('spec.hpCost', { v: pct(a.hpCost, false) }));
   if (a.fear) special.push(e('spec.fear', { v: a.fear }));
@@ -657,6 +663,22 @@ export function EffectEntry({ id, go }: { id: string; go: (l: Link) => void }) {
   if (fx.images) lines.push(e('fx.images'));
   if (fx.burrowed) lines.push(e('fx.burrowed'));
   if (fx.steadfast) lines.push(e('fx.steadfast', { v: Math.round(cfg.combat.damage.steadfastMult * 100) }));
+  if (fx.shelter) lines.push(e('fx.shelter', { v: pct(fx.shelter, false) }));
+  if (fx.deathBurst) lines.push(e('fx.deathBurst', { v: pct(fx.deathBurst, false) }));
+  if (fx.burstEffect)
+    lines.push(
+      <>
+        {e('fx.burstEffect')}{' '}
+        <A to={{ tab: 'effects', id: fx.burstEffect }} go={go}>
+          {effectText(fx.burstEffect, lang).name}
+        </A>
+      </>,
+    );
+  if (fx.killRush) lines.push(e('fx.killRush'));
+  if (fx.necrosis) lines.push(e('fx.necrosis'));
+  if (fx.link) lines.push(e('fx.link', { v: pct(fx.link, false) }));
+  if (fx.absorb) lines.push(e('fx.absorb', { el: elementName(fx.absorb, lang), v: Math.round(cfg.combat.damage.absorbHeal * 100) }));
+  if (fx.ward) lines.push(e('fx.ward'));
   if (fx.silence) lines.push(e('fx.silence'));
   if (fx.taunt) lines.push(e('fx.taunt'));
   if (fx.hidden && !fx.burrowed) lines.push(e('fx.hidden'));

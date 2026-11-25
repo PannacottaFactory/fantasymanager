@@ -8,8 +8,9 @@ import { EFFECTS } from '../../data/effects.ts';
 import type { MatchResult, Side, SubstitutionDecision } from '../combat/types.ts';
 import type { TeamOrders } from '../model.ts';
 
-export type DamageSource = 'melee' | 'ranged' | 'spell' | 'overTime' | 'thorns';
-export const DAMAGE_SOURCES: DamageSource[] = ['melee', 'ranged', 'spell', 'overTime', 'thorns'];
+/** `special`: damage passed on by shelters, strings and bursting swarms. */
+export type DamageSource = 'melee' | 'ranged' | 'spell' | 'overTime' | 'thorns' | 'special';
+export const DAMAGE_SOURCES: DamageSource[] = ['melee', 'ranged', 'spell', 'overTime', 'thorns', 'special'];
 
 export interface SideAnalysis {
   /** Damage dealt by source. */
@@ -101,7 +102,7 @@ export interface MatchAnalysis {
 
 function emptySide(): SideAnalysis {
   return {
-    sources: { melee: 0, ranged: 0, spell: 0, overTime: 0, thorns: 0 }, overTimeBy: {}, total: 0, healing: 0, lifesteal: 0,
+    sources: { melee: 0, ranged: 0, spell: 0, overTime: 0, thorns: 0, special: 0 }, overTimeBy: {}, total: 0, healing: 0, lifesteal: 0,
     regeneration: 0, absorbed: 0, inflicted: {}, cleansed: 0, sacrificed: 0, onBackline: 0, onBackers: 0, topTargetShare: 0,
     elements: { strong: 0, weak: 0, gained: 0, lost: 0 },
   };
@@ -175,6 +176,14 @@ export function analyzeMatch(result: MatchResult, perspective: Side = 0, cfg: Ga
           ec(e.actor).lost += missing;
           ec(e.target).spared += missing;
         }
+        break;
+      }
+      case 'splash': {
+        const side = sideOf(e.actor);
+        if (side === undefined || side === sideOf(e.target)) break;
+        sides[side].sources.special += e.amount;
+        dealt(side, e.target, e.amount, e.round);
+        duels.set(`${e.actor}|${e.target}`, (duels.get(`${e.actor}|${e.target}`) ?? 0) + e.amount);
         break;
       }
       case 'thorns': {

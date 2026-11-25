@@ -4,6 +4,7 @@
  */
 import type { CombatantSnapshot, CombatantState, MatchEvent, RosterEntry, Side } from './types.ts';
 import type { Line } from '../../data/schema.ts';
+import { ABILITIES } from '../../data/abilities.ts';
 
 export interface CombatantView {
   id: string;
@@ -23,6 +24,8 @@ export interface CombatantView {
   cooldowns: Record<string, number>;
   /** Total cooldown of the ability when it was last used (to draw the refill). */
   cooldownMax: Record<string, number>;
+  /** Times each limited ability (charges) was used so far. */
+  uses?: Record<string, number>;
 }
 
 export interface MatchView {
@@ -95,6 +98,7 @@ export function applyEvent(prev: MatchView, e: MatchEvent): MatchView {
           a.cooldowns = { ...a.cooldowns, [e.ability]: e.cooldown + 1 };
           a.cooldownMax = { ...a.cooldownMax, [e.ability]: e.cooldown };
         }
+        if (e.ability && ABILITIES[e.ability]?.charges) a.uses = { ...a.uses, [e.ability]: (a.uses?.[e.ability] ?? 0) + 1 };
       }
       break;
     }
@@ -153,9 +157,29 @@ export function applyEvent(prev: MatchView, e: MatchEvent): MatchView {
       }
       break;
     }
-    case 'thorns': {
+    case 'thorns':
+    case 'splash': {
       const t = touch(e.target);
       if (t) t.hp = e.hp;
+      break;
+    }
+    case 'displace': {
+      const t = touch(e.target);
+      if (t) t.line = e.line;
+      break;
+    }
+    case 'tempo': {
+      const t = touch(e.target);
+      if (t) t.cooldowns = { ...e.cooldowns };
+      break;
+    }
+    case 'warded': {
+      const t = touch(e.target);
+      if (t) {
+        const left = (t.stacks[e.ward] ?? 1) - 1;
+        const rest = Object.fromEntries(Object.entries(t.stacks).filter(([k]) => k !== e.ward));
+        t.stacks = left > 1 ? { ...rest, [e.ward]: left } : rest;
+      }
       break;
     }
     case 'transform': {

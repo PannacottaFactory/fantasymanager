@@ -16,6 +16,11 @@ const GREY = ['#eeeeee', '#b9b4aa', '#8a857c', '#4a4640'];
 const STAMINA = ['#e8f6ff', '#8fd0ff', '#3f8fd8', '#1d4f86'];
 const ACID = ['#fbffd0', '#e1f05a', '#a6b52a', '#4f5a14'];
 const CHARM = ['#fff0f6', '#ffb3d1', '#f06aa5', '#8a2a5c'];
+const INK = ['#5a5f6e', '#2c2f3a', '#16181f', '#07080b'];
+const ROT = ['#e9f5c8', '#9fbf5a', '#5a6e2a', '#2a2a14'];
+const STRING = ['#f0e6ff', '#b9a3e0', '#6e5596', '#2e2340'];
+const SHELL = ['#e8fbff', '#9fe0e6', '#4fa8b3', '#1f5a63'];
+const BEES = ['#fff6c4', '#ffd84a', '#c98500', '#3a2a08'];
 
 
 type Emit = Partial<Particle> & { palette: readonly string[] };
@@ -284,6 +289,82 @@ export function playMark(fx: FxCanvas, m: Mark) {
       fx.add(new Slash(c, ['#ffffff', '#f2f2f2', '#c9c9c9'], false, { n: 1, r: 34, angle: 0.4 }));
       if (big) fx.add(new GuardArc(r));
       else fx.add(new Flash(c, '#ffffff', 90, true));
+      break;
+    case 'pull':
+    case 'push':
+      // A grasp from the actor, then the card jolts towards (or away from) the front.
+      if (m.from) fx.add(new Stream(m.from, m.id, m.kind === 'pull' ? SHELL : GREY, 'glow', 520));
+      fx.add(new Ring(c, m.kind === 'pull' ? SHELL[2]! : '#d8c9a8', 58, 520, 3, true));
+      repeat(10, () => on({ vx: rand(-90, 90), vy: rand(-30, 10), palette: GREY, life: 0.8, size: rand(8, 12), shape: 'smoke', grow: 2.2 }, 'bottom'));
+      shake(3, 180);
+      break;
+    case 'shelter':
+      // The blow slides from the ally to its guardian's shell.
+      if (m.from && m.tick) fx.add(new Stream(m.from, m.id, SHELL, 'glow', 420));
+      fx.add(new Ring(c, SHELL[1]!, 52, big ? 800 : 480, big ? 3 : 2));
+      if (big) fx.add(new GuardArc(r));
+      break;
+    case 'echo':
+      // A taut string from the creature struck: the blow runs along it.
+      if (m.from) fx.add(new Stream(m.from, m.id, STRING, 'spark', 380));
+      fx.add(new Flash(c, STRING[1]!, 90, true));
+      break;
+    case 'swarm':
+      // Bees boiling out over the card.
+      if (m.from) fx.add(new Stream(m.from, m.id, BEES, 'spark', 520));
+      repeat(22, () => {
+        const a = rand(0, Math.PI * 2);
+        const v = rand(60, 180);
+        fx.emit({ x: c.x, y: c.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, palette: BEES, life: rand(0.5, 0.9), size: rand(2, 3), shape: 'spark', drag: 0.9 });
+      });
+      break;
+    case 'tempoSlow':
+    case 'tempoQuick': {
+      // A dial: grey and drowsy (slowed down), or gold and bright (brought forward).
+      const slow = m.kind === 'tempoSlow';
+      fx.add(new Ring(c, slow ? '#9fb6c8' : GOLD[1]!, 48, slow ? 900 : 600, 2, slow));
+      fx.add(new Glyph({ x: c.x, y: r.top }, slow ? 'z' : '»', slow ? '#9fb6c8' : '#ffe58a'));
+      if (slow) repeat(6, () => on({ vx: rand(-10, 10), vy: rand(10, 30), palette: GREY, life: 1.2, size: rand(8, 12), shape: 'smoke', grow: 2 }, 'top'));
+      else repeat(12, () => on({ vx: rand(-20, 20), vy: rand(-140, -60), palette: GOLD, life: 0.7, size: rand(2, 3), shape: 'spark', drag: 0.96 }, 'bottom'));
+      break;
+    }
+    case 'frenzy':
+      fx.add(new Slash(c, BLOOD, true, { n: 3, r: 30, gap: 10 }));
+      fx.add(new Ring(c, BLOOD[1]!, 56, 520, 3));
+      repeat(14, () => on({ vx: rand(-40, 40), vy: rand(-120, -40), palette: BLOOD, life: 0.7, size: rand(2, 4), shape: 'glow', gravity: 300 }, 'middle'));
+      break;
+    case 'ward':
+      fx.add(new Ring(c, GOLD[1]!, 46, 700, 2));
+      fx.add(new Ring(c, GOLD[2]!, 30, 900, 1.5, true));
+      break;
+    case 'wardBlock':
+      // The seal flares and the harm glances off.
+      fx.add(new Flash(c, '#fff3c4', 130, true));
+      fx.add(new Ring(c, GOLD[1]!, 62, 420, 3));
+      repeat(14, () => {
+        const a = rand(0, Math.PI * 2);
+        fx.emit({ x: c.x + Math.cos(a) * r.width * 0.3, y: c.y + Math.sin(a) * r.height * 0.3, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, palette: GOLD, life: 0.4, size: 3, shape: 'star', drag: 0.88 });
+      });
+      break;
+    case 'ink':
+      repeat(big ? 16 : 8, () => on({ vx: rand(-30, 30), vy: rand(-20, 20), palette: INK, life: rand(0.9, 1.4), size: rand(9, 14), shape: 'smoke', grow: 2.4 }));
+      break;
+    case 'necro':
+      repeat(big ? 14 : 8, () => on({ vx: rand(-10, 10), vy: rand(-50, -15), palette: ROT, life: rand(0.8, 1.2), size: rand(6, 10), shape: 'smoke', grow: 2 }, 'bottom'));
+      if (big) fx.add(new Ring(c, ROT[2]!, 44, 600, 2, true));
+      else fx.add(new Flash(c, ROT[2]!, 90, false));
+      break;
+    case 'strings':
+      for (const dx of [-0.25, 0, 0.25]) fx.add(new Ring({ x: c.x + dx * r.width, y: r.top + 4 }, STRING[2]!, 10, 700, 1.5));
+      repeat(10, () => on({ vx: 0, vy: rand(40, 90), palette: STRING, life: 0.8, size: rand(1.5, 2.5), shape: 'spark', drag: 0.99 }, 'top'));
+      break;
+    case 'drink':
+      if (m.from) fx.add(new Stream(m.from, m.id, PALETTES.air, 'spark', 420));
+      fx.add(new Ring(c, '#9fe3ff', 50, 600, 3));
+      repeat(16, () => on({ vx: rand(-20, 20), vy: rand(-120, -40), palette: ['#ffffff', '#c9f0ff', '#6fd17a'], life: 0.8, size: rand(2, 4), shape: 'glow', drag: 0.97 }, 'bottom'));
+      break;
+    case 'momentum':
+      fx.add(new Slash(c, RAGE, false, { n: Math.min(3, doses), r: 20, gap: 10, angle: 0 }));
       break;
     case 'dispel':
       // The blessings come apart: a ring breaking up into grey dust.

@@ -122,6 +122,19 @@ export interface AbilityDef {
   raise?: number;
   /** Morale damage inflicted on targets. */
   fear?: number;
+  /** Grasp: a foe hit in the back line is dragged into the front line (huge creatures cannot be moved). */
+  pull?: boolean;
+  /** Toss: a foe hit in the front line is thrown back into the back line (huge creatures cannot be moved). */
+  push?: boolean;
+  /** Limited ammunition: usable this many times per match. */
+  charges?: number;
+  /** Momentum: damage +momentum for each blow in a row already landed on the same target (up to `combat.damage.momentumMax`). */
+  momentum?: number;
+  /**
+   * Tempo: rounds added to the cooldowns of every skill of an enemy target (it may resist with its focus), or, when
+   * negative, taken off the cooldowns of the allies targeted.
+   */
+  cooldownShift?: number;
   effects?: AbilityEffectRef[];
   /** Short verb used by the commentary ("breathes fire at"). */
   verb: string;
@@ -200,6 +213,22 @@ export interface EffectDef {
   /** Metamorphosis passive: below this health fraction the creature turns into `transformInto` (permanent effect). */
   transformBelow?: number;
   transformInto?: string;
+  /** Shelter: this share of the damage of every blow on the creature goes to the ally who gave the effect instead (its armour applies). */
+  shelter?: number;
+  /** Death burst passive: when knocked out, every enemy on the field takes this fraction of the creature's maximum health. */
+  deathBurst?: number;
+  /** Effect the death burst leaves on every enemy it hits. */
+  burstEffect?: string;
+  /** Blood scent: knocking out a foe in its turn gives it another action at once (once a round). */
+  killRush?: boolean;
+  /** Necrosis: healing received hurts instead (heals, regeneration, life drain). */
+  necrosis?: boolean;
+  /** Strings: damage taken by the creature echoes at this share onto every other strung creature of its side. */
+  link?: number;
+  /** Drinks this element: attacks of it heal the creature (`combat.damage.absorbHeal` of the damage) instead of hurting it. */
+  absorb?: ElementId;
+  /** Ward: each stack blocks the next harmful effect (or tempo) an enemy would lay on the creature. */
+  ward?: boolean;
 }
 
 export interface TraitCombatEffects {

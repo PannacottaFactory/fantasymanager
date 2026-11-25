@@ -110,6 +110,27 @@ const SPECIES = {
   poltergeist: 'ghost',
   'sun-lion': 'leo',
   'jackal-warden': 'anubis',
+  // Wave 7
+  'giant-squid': 'giant-squid',
+  mammoth: 'mammoth',
+  'abyssal-turtle': 'sea-turtle',
+  'living-hive': 'hive',
+  'giant-porcupine': 'porcupine',
+  'war-rhino': 'rhinoceros-horn',
+  'dream-sloth': 'sloth',
+  'sage-owl': 'barn-owl',
+  'dune-shark': 'shark-fin',
+  reaper: 'grim-reaper',
+  'cursed-marionette': 'puppet',
+  'storm-jelly': 'jellyfish',
+  'sacred-scarab': 'gold-scarab',
+  smilodon: 'saber-toothed-cat-head',
+  'abyssal-angler': 'angler-fish',
+  cultist: 'cultist',
+  scarecrow: 'scarecrow',
+  'giant-flytrap': 'venus-flytrap',
+  pangolin: 'pangolin',
+  'giant-crab': 'sad-crab',
 };
 
 /** Interface icons. */

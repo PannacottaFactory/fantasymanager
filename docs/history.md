@@ -338,6 +338,34 @@ Append new passes here.
   `node scripts/species-check.mjs <outDir> [url]` (dev server, dev store `window.__arena`) plays two live Test-arena matches
   between the 20 wave-6 species with their key skill, screenshots, and counts the mechanics that fired. `sim:species --only a,b --mean m` tests a few species against a full run's mean.
   Tests `tests/wave6.test.ts`.
+- [x] **Wave 7** (+20 → 117 species, ~120 abilities, 15 effects): giant squid, mammoth, abyssal turtle, living hive,
+  giant porcupine, war rhino, dream sloth, sage owl, dune shark, reaper, cursed marionette, storm jelly, sacred scarab,
+  smilodon, abyssal angler, cultist, scarecrow, giant flytrap, armoured pangolin, giant crab (existing name cultures;
+  icons from game-icons). New mechanics, all drawing RNG only when present: **grasp / toss** (`AbilityDef.pull` /
+  `push`: a foe hit in the back line is dragged to the front, or one in the front thrown to the back; huge or burrowed
+  creatures stay put, `damage.displaceImmune`; `displace` event, view moves the card), **shelter** (`EffectDef.shelter`:
+  share of every blow on the ally goes to the guardian who laid it, reduced by the guardian's armour; `splash` event
+  `cause: 'shelter'`), **death burst** (`EffectDef.deathBurst` + `burstEffect`: a fallen hive hits every enemy for a share
+  of its own max health and poisons it; `splash` `burst`), **charges** (`AbilityDef.charges`, `Combatant.uses`,
+  `chargesLeft`: limited ammunition per match, chip shows `×n` left), **momentum** (`AbilityDef.momentum`,
+  `Combatant.streak`: +x per blow in a row on the same target, up to `damage.momentumMax`; attack `momentum`), **tempo**
+  (`AbilityDef.cooldownShift`: + on an enemy's skills, resisted with `damage.tempoChance` × focus, − on allies; `tempo`
+  event with the new cooldowns), **blood scent** (`EffectDef.killRush`: a KO in its turn gives one more action a round,
+  `frenzy` event), **necrosis** (`EffectDef.necrosis`: heals, regeneration and life drain hurt instead, `rot` →
+  `effectTick` of the effect; a purifying heal cleanses first), **strings** (`EffectDef.link`: damage on a strung creature
+  echoes onto the other strung ones of its side, `splash` `echo`), **storm drinker** (`EffectDef.absorb`: attacks of that
+  element heal it by `damage.absorbHeal`; attack `drank`), **seal** (`EffectDef.ward`, stacks: blocks the next harmful
+  effect or tempo from an enemy, `warded` event). One generic `splash` event (shelter / echo / burst) carries passed-on
+  damage: report credits the creature behind it, analysis counts it as a new source `special` (6th chart colour
+  `--viz-6`). AI: momentum and drink in `expectedDamage`, `tempoValue`, `displaceValue`, echo bonus, wards discount
+  harmful effects, healers skip rotting allies, shelter never on itself, plate / steadfast self-buffs. Marks
+  `pull push shelter echo swarm tempoSlow tempoQuick frenzy ward wardBlock ink necro strings drink momentum`, auras
+  `ink necro strings ward shelter`, AbilityCard chips (grasp / toss / charges / momentum / tempo), Encyclopedia lines,
+  action log rows, commentary (EN / FR). The owl, sloth, cultist and hive got a spell as basic attack and a help as first
+  skill, so a support or caster always has a kit for its role. New species added to the AI play styles. Prices
+  (`valueMult`) estimated by hand from similar species: **not yet measured with `sim:species`**.
+  `species-check.mjs` plays two more matches with the wave-7 species and counts their mechanics. Tests
+  `tests/wave7.test.ts`.
 - [x] Assistant roles from the kit (Nov 2026): `bestRole` reads the equipped skills (`RoleDef.kit`). On 1200 generated
   line-ups, starters in a role their skills can't play: supports 217 / 471 → 0, casters 234 / 1301 → 0, skirmishers
   1183 / 1649 → 30 / 636 (strikers 1341 → 2487). Paired run, same squad with the new vs the old roles against the same

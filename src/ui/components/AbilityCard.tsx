@@ -1,3 +1,4 @@
+import { DEFAULT_CONFIG } from '../../data/config/index.ts';
 import { UiIcon } from '../icons/Icon.tsx';
 import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -113,7 +114,7 @@ export function AbilityCard({ id, elements, locked, unlockAt, current, badge, ba
         </span>
         {def.cooldown > 0 && <span title={t('ab.cooldown.title')}><span className="ab-cd">⟳</span> {t('ab.cooldown', { n: def.cooldown })}</span>}
       </div>
-      {((def.effects && def.effects.length > 0) || def.cleanse || def.chain || def.dispel || def.steal || def.raise) && (
+      {((def.effects && def.effects.length > 0) || def.cleanse || def.chain || def.dispel || def.steal || def.raise || def.pull || def.push || def.charges || def.momentum || def.cooldownShift) && (
         <div className="ability-stats">
           {def.effects?.map((e) => (
             <span key={e.effect} title={effectText(e.effect, lang).description}>
@@ -128,6 +129,14 @@ export function AbilityCard({ id, elements, locked, unlockAt, current, badge, ba
           {def.chain && <span title={t('ab.chain.title', { n: def.chain })}>{t('ab.chain', { n: def.chain })}</span>}
           {def.steal ? <span title={t('ab.steal.title')}>{t('ab.steal')}</span> : def.dispel && <span title={t('ab.dispel.title')}>{t('ab.dispel')}</span>}
           {def.raise && <span title={t('ab.raise.title')}>{t('ab.raise', { v: Math.round(def.raise * 100) })}</span>}
+          {def.pull && <span title={t('ab.pull.title')}>{t('ab.pull')}</span>}
+          {def.push && <span title={t('ab.push.title')}>{t('ab.push')}</span>}
+          {def.charges && <span title={t('ab.charges.title')}>{t('ab.charges', { n: def.charges })}</span>}
+          {def.momentum && (
+            <span title={t('ab.momentum.title', { n: DEFAULT_CONFIG.combat.damage.momentumMax })}>{t('ab.momentum', { v: Math.round(def.momentum * 100) })}</span>
+          )}
+          {(def.cooldownShift ?? 0) > 0 && <span title={t('ab.tempoSlow.title')}>{t('ab.tempoSlow', { n: def.cooldownShift! })}</span>}
+          {(def.cooldownShift ?? 0) < 0 && <span title={t('ab.tempoQuick.title')}>{t('ab.tempoQuick', { n: -def.cooldownShift! })}</span>}
         </div>
       )}
       <div className="muted ability-desc">{txt.description}</div>

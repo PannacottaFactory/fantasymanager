@@ -295,4 +295,89 @@ export const EFFECTS: Record<string, EffectDef> = {
     mods: { physicalTaken: 0.88 },
     description: 'Blades and arrows slide off its golden hide: 12 % less damage from melee and ranged attacks (spells hit it normally).',
   },
+
+  // ——— Wave 7 ———
+  /** Giant squid ink. */
+  inked: {
+    id: 'inked', name: 'Inked', kind: 'mods', beneficial: false, defaultDuration: 2,
+    mods: { hitBonus: -0.15 },
+    description: 'Blinded by a cloud of ink: aims much less well.',
+  },
+  /** Abyssal turtle: an ally under its shell. */
+  sheltered: {
+    id: 'sheltered', name: 'Sheltered', kind: 'mods', beneficial: true, defaultDuration: 3, shelter: 0.5,
+    description: 'Under a guardian’s shell: half the damage of every blow goes to the guardian instead (its armour applies).',
+  },
+  /** Living hive passive. */
+  'hive-burst': {
+    id: 'hive-burst', name: 'Living Hive', kind: 'mods', beneficial: true, defaultDuration: 999, deathBurst: 0.12, burstEffect: 'poisoned',
+    description: 'When it falls, the swarm bursts out: every enemy takes 12 % of the hive’s health and a dose of poison.',
+  },
+  /** Giant porcupine passive. */
+  'quill-coat': {
+    id: 'quill-coat', name: 'Quill Coat', kind: 'mods', beneficial: true, defaultDuration: 999,
+    mods: { thorns: 0.12 },
+    description: 'Bristling with quills: sends 12 % of the melee damage it takes back to the attacker.',
+  },
+  /** War rhino. */
+  unstoppable: {
+    id: 'unstoppable', name: 'Unstoppable', kind: 'mods', beneficial: true, defaultDuration: 3, steadfast: true,
+    mods: { initiativeMult: 1.15 },
+    description: 'Head down and charging: acts sooner, and stuns, freezes and charms land on it half as often.',
+  },
+  /** Dream sloth passive. */
+  languid: {
+    id: 'languid', name: 'Languid', kind: 'mods', beneficial: true, defaultDuration: 999,
+    mods: { initiativeMult: 0.75, mitigation: 0.06 },
+    description: 'Never in a hurry: acts late, but a thick coat softens every blow.',
+  },
+  /** Sage owl. */
+  forewarned: {
+    id: 'forewarned', name: 'Forewarned', kind: 'mods', beneficial: true, defaultDuration: 2,
+    mods: { dodgeBonus: 0.1 },
+    description: 'Warned of what is coming: harder to hit.',
+  },
+  /** Dune shark passive. */
+  'blood-scent': {
+    id: 'blood-scent', name: 'Blood Scent', kind: 'mods', beneficial: true, defaultDuration: 999, killRush: true,
+    description: 'When it knocks out a foe in its turn, the smell of blood drives it straight on: it acts again at once (once a round).',
+  },
+  /** Reaper. */
+  necrotic: {
+    id: 'necrotic', name: 'Necrosis', kind: 'mods', beneficial: false, defaultDuration: 3, necrosis: true,
+    description: 'The flesh rots: any healing received hurts instead (heals, regeneration, life drain).',
+  },
+  /** Cursed marionette. */
+  strung: {
+    id: 'strung', name: 'Strung', kind: 'mods', beneficial: false, defaultDuration: 3, link: 0.4,
+    description: 'Tied to the marionette’s strings: 40 % of the damage it takes echoes onto every other strung creature of its side.',
+  },
+  /** Storm jelly passive. */
+  'storm-drinker': {
+    id: 'storm-drinker', name: 'Storm Drinker', kind: 'mods', beneficial: true, defaultDuration: 999, absorb: 'air',
+    description: 'Drinks lightning: air attacks heal it for half their damage instead of hurting it.',
+  },
+  /** Sacred scarab. */
+  sealed: {
+    id: 'sealed', name: 'Sun Seal', kind: 'mods', beneficial: true, defaultDuration: 4, ward: true, maxStacks: 2,
+    description: 'A seal of the sun (up to 2): each one blocks the next harmful effect an enemy would lay on it.',
+  },
+  /** Giant flytrap passive. */
+  rooted: {
+    id: 'rooted', name: 'Rooted', kind: 'mods', beneficial: true, defaultDuration: 999,
+    mods: { mitigation: 0.06, initiativeMult: 0.85 },
+    description: 'Deep roots: shrugs off part of every blow, but acts a little later.',
+  },
+  /** Armoured pangolin passive. */
+  'overlapping-scales': {
+    id: 'overlapping-scales', name: 'Overlapping Scales', kind: 'mods', beneficial: true, defaultDuration: 999,
+    mods: { physicalTaken: 0.85 },
+    description: 'Plates over plates: 15 % less damage from melee and ranged attacks (spells hit it normally).',
+  },
+  /** Armoured pangolin. */
+  'rolled-up': {
+    id: 'rolled-up', name: 'Rolled Up', kind: 'mods', beneficial: true, defaultDuration: 3,
+    mods: { physicalTaken: 0.55, initiativeMult: 0.8 },
+    description: 'Curled into an armoured ball: 45 % less damage from melee and ranged attacks, but acts later.',
+  },
 };

@@ -73,6 +73,7 @@
   --viz-3: #199e70;
   --viz-4: #c98500;
   --viz-5: #d55181;
+  --viz-6: #8e6fd8;
   --xp-color: #4f9dff;
   --radius: var(--r-md);
   --glass: var(--panel);
@@ -148,6 +149,7 @@
   --viz-3: #1baf7a;
   --viz-4: #eda100;
   --viz-5: #e87ba4;
+  --viz-6: #7a5ccb;
   --xp-color: #2a6cc4;
   --glass: var(--panel);
   --edge: rgb(255 255 255 / 0.5);
@@ -615,6 +617,7 @@ table.fixtures td.winner { font-weight: 700; }
 .skill.cd { filter: saturate(0.4); }
 .skill .cdn { position: relative; z-index: 1; font: 700 var(--fs-xs) var(--font-mono); color: var(--text); }
 .skill.tired { opacity: 0.45; }
+.skill .chg { position: relative; z-index: 1; font: 700 var(--fs-xs) var(--font-mono); color: var(--gold); }
 .skill.used { animation: skill-used 0.7s ease-out; }
 @keyframes skill-used {
   0% { box-shadow: 0 0 0 0 var(--c); background: var(--c); color: #fff; }
@@ -1136,6 +1139,11 @@ ul.news li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px;
 @keyframes aura-flicker { from { opacity: 0.6; } to { opacity: 1; } }
 @keyframes aura-pulse { 50% { opacity: 0.45; } }
 @keyframes aura-spin { from { transform: translateX(-50%) rotate(0); } to { transform: translateX(-50%) rotate(360deg); } }
+.aura-ink { box-shadow: inset 0 0 18px 4px rgb(10 12 20 / 0.6); }
+.aura-necro { box-shadow: inset 0 0 14px 2px rgb(120 150 60 / 0.5); animation: aura-pulse 1.8s ease-in-out infinite; }
+.aura-strings { background: repeating-linear-gradient(90deg, transparent 0 24%, rgb(160 130 210 / 0.35) 24% 25%); }
+.aura-ward { box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent), inset 0 0 10px color-mix(in srgb, var(--gold) 30%, transparent); }
+.aura-shelter { box-shadow: 0 0 0 2px rgb(110 200 210 / 0.5), inset 0 0 10px rgb(110 200 210 / 0.25); }
 @keyframes aura-tremble { 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
 /* Result banner */
 .round-banner .big.win { animation: banner-pop 0.7s cubic-bezier(.2, 1.6, .4, 1) both; color: var(--gold); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 50%, transparent); }

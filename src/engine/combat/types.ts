@@ -65,6 +65,12 @@ export interface Combatant {
   leftRound: number | null;
   damageDealt: number;
   lastDamageElement: string;
+  /** Uses of limited abilities (`charges`) so far in the match. */
+  uses?: Record<string, number>;
+  /** Momentum: blows in a row landed on the same target by its momentum abilities. */
+  streak?: { target: string; n: number };
+  /** Round in which its blood scent last gave it an extra action. */
+  rushRound?: number;
 }
 
 /** Static info about every creature in the match (for commentary, UI and report). */
@@ -170,7 +176,25 @@ export type MatchEvent =
       decoy?: string;
       /** The target should have fallen but an undying effect kept it at 1 health. */
       undying?: boolean;
+      /** Momentum: blows in a row already landed on this target (each one added to the damage). */
+      momentum?: number;
+      /** The target drinks this element: it healed this much instead of taking damage. */
+      drank?: number;
     }
+  /** Grasp or toss: `target` was moved to `line`. */
+  | { type: 'displace'; round: number; actor: string; target: string; ability: string; line: Line }
+  /**
+   * Damage passed on to another creature: `shelter` (a guardian takes part of a blow on the ally it shelters, `via`),
+   * `echo` (strings: a blow on `via` echoes onto `target`) or `burst` (`actor` fell and its swarm bursts out).
+   * `actor` is the creature credited with the damage.
+   */
+  | { type: 'splash'; round: number; actor: string; target: string; amount: number; hp: number; cause: 'shelter' | 'echo' | 'burst'; via?: string }
+  /** Tempo: `shift` rounds added to (or taken off) the cooldowns of `target`, whose cooldowns are now `cooldowns`. */
+  | { type: 'tempo'; round: number; actor: string; target: string; ability: string; shift: number; cooldowns: Record<string, number> }
+  /** Blood scent: `actor` knocked out a foe and acts again at once. */
+  | { type: 'frenzy'; round: number; actor: string }
+  /** A ward on `target` blocked `effect` (or a tempo when `effect` is null) laid by `by`; one stack of `ward` spent. */
+  | { type: 'warded'; round: number; target: string; by: string; ward: string; effect: string | null }
   /** Beneficial effects torn off `target` (and passed to the actor when `stolen`). */
   | { type: 'dispel'; round: number; actor: string; target: string; ability: string; removed: string[]; stolen?: boolean }
   /** Sacrifice: the user paid `amount` of its own health. */

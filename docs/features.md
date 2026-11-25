@@ -440,6 +440,15 @@ add a new bullet for a new one.
   v4 → identities + normal difficulty).
 
 
+- **Wave 7 mechanics** (20 species, see `docs/history.md`): grasp / toss move a foe between lines (`AbilityDef.pull` /
+  `push`, never huge or burrowed ones), shelter (`EffectDef.shelter`, a guardian takes part of the blows on an ally),
+  death burst (`deathBurst` + `burstEffect`, living hive), limited charges (`AbilityDef.charges`, `×n` on the live
+  chip), momentum (`AbilityDef.momentum`, blows in a row on one target), tempo (`AbilityDef.cooldownShift`, enemy skills
+  delayed / ally skills hastened), blood scent (`killRush`, one more action after a KO), necrosis (heals hurt), strings
+  (`link`, damage echoes between strung foes), storm drinker (`absorb`, air heals the jelly), seals (`ward`, block the
+  next harmful effect). Passed-on damage uses one `splash` event (`shelter` / `echo` / `burst`), counted as the
+  « special » damage source in the match analysis. Every one has Encyclopedia lines, commentary, a live mark and an
+  action-log row.
 ## Arena rules (current)
 5 starters + 3 bench, 2 abstract lines (front/back). Max 20 rounds; breaks after rounds 5/10/15 with up to
 3 substitutions. A team with nobody standing loses by KO; otherwise judges' score = % of opposing health removed, net of healing,

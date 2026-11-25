@@ -45,7 +45,12 @@ export function eventParticipants(e: MatchEvent): { actor?: string; target?: str
     case 'thorns':
     case 'drain':
     case 'dispel':
+    case 'displace':
+    case 'splash':
+    case 'tempo':
       return { actor: e.actor, target: e.target };
+    case 'warded':
+      return { actor: e.by, target: e.target };
     case 'buff':
     case 'debuff':
       return { actor: e.actor, target: e.targets.length === 1 ? e.targets[0] : undefined };
@@ -73,6 +78,7 @@ export function eventParticipants(e: MatchEvent): { actor?: string; target?: str
     case 'exhausted':
     case 'moraleShift':
     case 'transform':
+    case 'frenzy':
       return { actor: e.actor };
     default:
       return {};
@@ -242,6 +248,10 @@ export class Commentator {
         // Refused to fall: told after the blow.
         const undyingLine = e.undying ? this.line(e, 'undying', [], vars, 2, this.sideOf(e.target)) : [];
         if (e.decoy) return [...charmLine, ...this.line(e, 'decoy', [e.kind], vars, 1, side)];
+        // It drinks the element: the blow only feeds it.
+        if (e.drank) return [...charmLine, ...this.line(e, 'drink', [], { ...vars, n: e.drank }, 1, this.sideOf(e.target))];
+        // Momentum building on the same target: told now and then.
+        const momentumLine = (e.momentum ?? 0) >= 2 && this.rng.chance(0.5) ? this.line(e, 'momentum', [], vars, 0, side) : [];
         if (e.riposte) return [...this.line(e, 'riposte', [e.hit ? 'hit' : 'miss', ...tags], vars, e.hit ? 1 : 0, side), ...undyingLine];
         if (e.chain) return [...charmLine, ...this.line(e, 'chain', [e.hit ? 'hit' : 'miss'], vars, e.hit ? 1 : 0, side), ...undyingLine];
         if (e.aoe) {
@@ -255,7 +265,7 @@ export class Commentator {
         const key = e.interceptedFrom ? 'attack.intercept' : e.hit ? 'attack.hit' : 'attack.miss';
         // Out of nowhere: announced once per ambush (multi-strikes share it).
         const ambushLine = e.ambush && !(prev?.type === 'attack' && prev.actor === e.actor && prev.ambush) ? this.line(e, 'ambush', [], vars, 1, side) : [];
-        const out = [...charmLine, ...ambushLine, ...this.line(e, key, e.interceptedFrom ? [...tags, e.hit ? 'hit' : 'miss'] : tags, vars, importance, side), ...undyingLine];
+        const out = [...charmLine, ...ambushLine, ...this.line(e, key, e.interceptedFrom ? [...tags, e.hit ? 'hit' : 'miss'] : tags, vars, importance, side), ...momentumLine, ...undyingLine];
         if (e.crit && tags.includes('heavy')) out.push(...this.crowd(e, 0.35));
         return out;
       }
@@ -324,6 +334,41 @@ export class Commentator {
       case 'dispel': {
         const vars: Vars = { a: this.ref(e.actor), t: this.ref(e.target), aE: this.fem(e.actor), tE: this.fem(e.target) };
         return this.line(e, 'dispel', e.stolen ? ['stolen'] : [], vars, 1, this.sideOf(e.actor));
+      }
+      case 'displace': {
+        const vars: Vars = { a: this.ref(e.actor), t: this.ref(e.target), aE: this.fem(e.actor), tE: this.fem(e.target) };
+        return this.line(e, 'displace', [e.line === 'front' ? 'pull' : 'push'], vars, 1, this.sideOf(e.actor));
+      }
+      case 'splash': {
+        if (e.cause === 'burst') {
+          // One line for the whole swarm.
+          const key = `${e.actor}|burst|${e.round}`;
+          if (key === this.groupKey) return [];
+          this.groupKey = key;
+          return [...this.line(e, 'burst', [], this.actorVars(e.actor), 2, this.sideOf(e.actor)), ...this.crowd(e, 0.4)];
+        }
+        if (e.cause === 'shelter') {
+          return this.line(e, 'shelter', [], { g: this.ref(e.target), t: this.ref(e.via), n: e.amount, tE: this.fem(e.via) }, 0, this.sideOf(e.target));
+        }
+        return this.rng.chance(0.6) || e.hp <= 0 ? this.line(e, 'echo', [], { t: this.ref(e.target), n: e.amount, tE: this.fem(e.target) }, 0, this.sideOf(e.actor)) : [];
+      }
+      case 'tempo': {
+        const ab = ABILITIES[e.ability];
+        const all = ab?.target === 'allAllies' || ab?.target === 'allEnemies';
+        if (all) {
+          const key = `${e.actor}|${e.ability}|${e.round}`;
+          if (key === this.groupKey) return [];
+          this.groupKey = key;
+        }
+        const tags = e.shift > 0 ? ['slow'] : all ? ['quick', 'all'] : ['quick'];
+        const vars: Vars = { a: this.ref(e.actor), t: this.ref(e.target), aE: this.fem(e.actor), tE: this.fem(e.target) };
+        return this.line(e, 'tempo', tags, vars, 0, this.sideOf(e.actor));
+      }
+      case 'frenzy':
+        return this.line(e, 'frenzy', [], this.actorVars(e.actor), 2, this.sideOf(e.actor));
+      case 'warded': {
+        const vars: Vars = { a: this.ref(e.by), t: this.ref(e.target), effect: e.effect ? effectText(e.effect, lang).noun : '', aE: this.fem(e.by), tE: this.fem(e.target) };
+        return this.line(e, 'warded', [e.effect ? 'effect' : 'tempo'], vars, 1, this.sideOf(e.target));
       }
       case 'sacrifice':
         return this.line(e, 'sacrifice', [], { ...this.actorVars(e.actor), n: e.amount, ab: abilityText(e.ability, lang).name }, 1, this.sideOf(e.actor));
@@ -396,6 +441,8 @@ export class Commentator {
           const vars: Vars = { t: this.ref(e.target), effect: effectText(e.effect, lang).noun, n: -e.amount, tE: this.fem(e.target) };
           return this.line(e, `blast.${e.effect}`, [], vars, 1, this.sideOf(e.target));
         }
+        // Necrosis: a heal that hurt is always told.
+        if (def.necrosis) return this.line(e, 'rot', [], { t: this.ref(e.target), n: -e.amount, tE: this.fem(e.target) }, 1, this.sideOf(e.target));
         if (def.kind === 'dot' && this.rng.chance(0.35)) {
           const vars: Vars = { t: this.ref(e.target), effect: effectText(e.effect, lang).noun, n: -e.amount, tE: this.fem(e.target) };
           return this.line(e, 'tick', ['dot'], vars, 0, this.sideOf(e.target));

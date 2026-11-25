@@ -22,6 +22,7 @@ const SOURCE_VAR: Record<DamageSource, string> = {
   spell: 'var(--viz-3)',
   overTime: 'var(--viz-4)',
   thorns: 'var(--viz-5)',
+  special: 'var(--viz-6)',
 };
 
 export function AnalysisPanel({ result }: { result: MatchResult }) {

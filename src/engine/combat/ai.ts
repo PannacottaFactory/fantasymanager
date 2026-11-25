@@ -14,6 +14,11 @@ import type { Rng } from '../../core/rng.ts';
 import type { TeamOrders } from '../model.ts';
 import {
   attackKind,
+  chargesLeft,
+  displaceable,
+  drinks,
+  effectValue as effectValueOf,
+  momentumMult,
   effectMod,
   effectStacks,
   coverMult,
@@ -165,7 +170,38 @@ export function expectedDamage(ctx: AiContext, actor: Combatant, ability: Abilit
   const hits = ability.hits ?? 1;
   const images = aoe ? 0 : imagesLeft(target);
   const landing = images ? Math.max(0, hits - images) : hits;
-  return raw * perceivedMult * weather * executeMult(ability, target, cfg) * woundedMult(actor, target, cfg) * pack * cover * (1 - mit) * hit * landing * takenMult(target, kind, aoe);
+  // A creature that drinks the element is healed by it: plain to see (it glows), never worth it.
+  const element = resolveElement(ability.element, actor);
+  const drink = element !== 'physical' && drinks(target, element) ? -cfg.combat.damage.absorbHeal : 1;
+  return raw * perceivedMult * weather * executeMult(ability, target, cfg) * woundedMult(actor, target, cfg) * pack * cover * (1 - mit) * hit * landing * takenMult(target, kind, aoe) * momentumMult(ability, actor, target, cfg) * drink;
+}
+
+/**
+ * Tempo on a creature: the skills a foe would wait longer for, or those an ally would get back sooner (worth more the
+ * bigger the move). A ward would block it on a foe.
+ */
+export function tempoValue(ability: AbilityDef, t: Combatant): number {
+  const shift = ability.cooldownShift ?? 0;
+  if (!shift) return 0;
+  let v = 0;
+  for (const id of t.abilities) {
+    const ab = ABILITIES[id];
+    if (!ab || ab.cooldown <= 0) continue;
+    const rounds = shift > 0 ? shift : Math.min(t.cooldowns[id] ?? 0, -shift);
+    v += rounds * (ab.staminaCost / 10) * 0.06;
+  }
+  return shift > 0 && hasEffectFlag(t, 'ward') ? v * 0.3 : v;
+}
+
+/** Grasp or toss: dragging a healer or caster into the front line, or thinning the wall in front of the back line. */
+function displaceValue(ability: AbilityDef, t: Combatant, enemies: Combatant[], cfg: GameConfig): number {
+  if ((!ability.pull && !ability.push) || !displaceable(t, cfg)) return 0;
+  if (ability.pull && t.line === 'back') return t.role === 'caster' || t.role === 'support' ? 0.3 : 0.15;
+  if (ability.push && t.line === 'front') {
+    const front = enemies.filter((e) => e.line === 'front').length;
+    return (t.role === 'tank' ? 0.25 : 0.12) + (front <= 1 ? 0.1 : 0);
+  }
+  return 0;
 }
 
 /** Beneficial effects a dispel would tear off this target (shields, hiding, undying weigh most). */
@@ -202,8 +238,8 @@ function effectGain(effectId: string, t: Combatant, foeHealers: boolean): number
   let weight = def.curse ? 1.5 : def.kind === 'stun' ? 3 : def.charm ? 3.5 : def.detonate ? def.detonate * 20 : 1;
   // Two heads: stuns and charms land half as often.
   if ((def.kind === 'stun' || def.charm) && hasEffectFlag(t, 'steadfast')) weight *= 0.5;
-  // Cutting healing only matters against a side that heals; a silence only against spells and heals.
-  if (def.mods?.healingTaken !== undefined && !foeHealers) weight *= 0.1;
+  // Cutting (or rotting) healing only matters against a side that heals; a silence only against spells and heals.
+  if ((def.mods?.healingTaken !== undefined || def.necrosis) && !foeHealers) weight *= 0.1;
   if (def.silence && !t.abilities.some((id) => { const ab = ABILITIES[id]; return !!ab && isSilenceable(ab); })) weight *= 0.1;
   if (!stacks) return weight;
   if (!def.maxStacks || stacks >= def.maxStacks) return 0;
@@ -222,7 +258,9 @@ function effectValue(ability: AbilityDef, targets: Combatant[], foes: Combatant[
   const heals = sideHeals(targets, foes);
   for (const ref of ability.effects ?? []) {
     if (ref.on !== 'target') continue;
-    for (const t of targets) v += ref.chance * 0.15 * effectGain(ref.effect, t, heals) * Math.min(2, ref.stacks ?? 1);
+    // A ward would block a harmful effect.
+    const harmful = !EFFECTS[ref.effect]?.beneficial;
+    for (const t of targets) v += ref.chance * 0.15 * effectGain(ref.effect, t, heals) * Math.min(2, ref.stacks ?? 1) * (harmful && hasEffectFlag(t, 'ward') ? 0.3 : 1);
   }
   return v;
 }
@@ -272,6 +310,8 @@ export function chooseAction(ctx: AiContext, actor: Combatant, opts: ChooseOptio
     const ability = ABILITIES[id];
     if (!ability) continue;
     if ((actor.cooldowns[id] ?? 0) > 0) continue;
+    // Out of ammunition.
+    if (chargesLeft(actor, ability) <= 0) continue;
     const cost = staminaCost(actor, ability, orders, cfg) * arenaCostMult(ctx.arena);
     if (cost > actor.stamina) continue;
     // Silenced: no spells, no heals.
@@ -310,6 +350,10 @@ export function chooseAction(ctx: AiContext, actor: Combatant, opts: ChooseOptio
           // An undying foe cannot be finished off yet.
           if (exp >= target.hp && !hasEffectFlag(target, 'undying')) score += ai.killBonus;
           score += chainValue(ctx, actor, ability, target, enemies) * 3 * role.damage;
+          // Strings: the blow echoes onto the other strung foes.
+          const echo = effectValueOf(target, 'link');
+          if (echo > 0) score += (exp / target.maxHp) * 3 * role.damage * echo * enemies.filter((e) => e !== target && effectValueOf(e, 'link') > 0).length;
+          score += displaceValue(ability, target, enemies, cfg) * Math.max(role.damage, 0.6);
         }
         score += dispelValue(ability, target) * Math.max(role.debuff, 0.5);
         // Striking a creature on guard in melee invites a riposte.
@@ -320,6 +364,8 @@ export function chooseAction(ctx: AiContext, actor: Combatant, opts: ChooseOptio
         if (ability.kind === 'debuff') score += (effectValue(ability, [target], enemies) * role.debuff * 2 + (ability.fear ?? 0) * 0.01 * role.debuff) * control;
         else score += effectValue(ability, [target], enemies) * Math.max(role.debuff, 0.5);
         score += drainValue(ability, [target]) * Math.max(role.debuff, 0.5) * control;
+        // Tempo: the foe's skills come back later (it may resist with its focus).
+        if (ability.cooldownShift) score += tempoValue(ability, target) * (1 - target.attrs.focus * 0.015) * Math.max(role.debuff, 0.5) * 2 * control;
         // Thorns hurt whoever strikes them in melee, mirrors whoever casts at them (seen in proportion to tactics).
         const thorns = attackKind(ability) === 'melee' ? effectMod(target, 'thorns') : attackKind(ability) === 'spell' ? effectMod(target, 'spellReflect') : 0;
         if (thorns > 0 && damaging) score -= ((expectedDamage(ctx, actor, ability, target, flank) * thorns) / actor.maxHp) * 3 * (actor.attrs.tactics / 20);
@@ -339,7 +385,8 @@ export function chooseAction(ctx: AiContext, actor: Combatant, opts: ChooseOptio
       if (!damaging) {
         // Cries and auras that only shake or weaken (no damage): weighed by `cryWeight` against the attack they replace.
         const w = Math.max(role.debuff, 0.9) * ai.cryWeight;
-        const score = targets.length * ((ability.fear ?? 0) * 0.012 + 0.12) * w + effectValue(ability, targets, enemies) * w * 1.5 + drainValue(ability, targets) * w;
+        const tempo = targets.reduce((sum, t) => sum + tempoValue(ability, t) * (1 - t.attrs.focus * 0.015), 0);
+        const score = targets.length * ((ability.fear ?? 0) * 0.012 + 0.12) * w + effectValue(ability, targets, enemies) * w * 1.5 + drainValue(ability, targets) * w + tempo * w * 1.5;
         options.push({ type: 'ability', ability, target: null, flank: false, score: score * bigMult });
         continue;
       }
@@ -361,13 +408,18 @@ export function chooseAction(ctx: AiContext, actor: Combatant, opts: ChooseOptio
     } else if (ability.kind === 'heal') {
       // A sacrifice heal is for others.
       const candidates = ability.target === 'allAllies' ? [null] : ability.hpCost ? allies.filter((a) => a.id !== actor.id) : allies;
+      // Healing a rotting creature hurts it (unless the heal purifies it first).
+      const rotting = (a: Combatant) => !ability.cleanse && hasEffectFlag(a, 'necrosis');
       for (const t of candidates) {
-        const hurt = t ? [t] : allies;
+        if (t && rotting(t)) continue;
+        const all = t ? [t] : allies;
+        const hurt = all.filter((a) => !rotting(a));
+        if (!hurt.length) continue;
         const missing = hurt.reduce((s, a) => s + (1 - hpFraction(a)), 0);
         const worst = Math.max(...hurt.map((a) => 1 - hpFraction(a)));
         const purge = (ability.cleanse ? hurt.reduce((s, a) => s + cleanseValue(a), 0) : 0) + hurt.reduce((s, a) => s + bleedValue(a), 0);
         if (worst < 0.25 && purge < 0.2) continue;
-        const score = (missing * 1.6 + purge * 1.5) * Math.max(role.heal, ai.healFloor) * (t ? 1 : 0.6);
+        const score = ((missing * 1.6 + purge * 1.5) * Math.max(role.heal, ai.healFloor) - (all.length - hurt.length) * 0.35) * (t ? 1 : 0.6);
         options.push({ type: 'ability', ability, target: t, flank: false, score: score * bigMult });
       }
     } else if (ability.kind === 'buff') {
@@ -399,11 +451,19 @@ export function chooseAction(ctx: AiContext, actor: Combatant, opts: ChooseOptio
           const melee = enemies.filter((e) => ABILITIES[e.abilities[0] ?? '']?.kind === 'melee').length / Math.max(1, enemies.length);
           score += 0.7 * self.mods.riposte * melee * (actor.line === 'front' ? 1 : 0.4) * (0.6 + hurt);
         }
+        // Plates or a ball that turn blades: worth it under fire.
+        if ((self?.mods?.physicalTaken ?? 1) < 1) score += 0.35 * Math.max(role.guard, 0.5) * (0.3 + hurt) * (actor.line === 'front' ? 1.2 : 0.6);
+        // Head down and charging: hard to stop.
+        if (self?.steadfast) score += 0.25 * role.damage * (0.5 + hurt);
         if (effectId === 'provoking') {
           const back = allies.filter((a) => a.line === 'back' && a.id !== actor.id).length;
           score += role.guard * (back ? 0.25 + 0.08 * back : 0.05) * (1.2 - hurt);
         }
         options.push({ type: 'ability', ability, target: actor, flank: false, score: score * bigMult });
+      } else if (ability.target === 'allAllies' && ability.cooldownShift) {
+        // Tempo for the whole side: worth the skills it brings back.
+        const v = allies.reduce((sum, a) => sum + tempoValue(ability, a), 0);
+        if (v > 0) options.push({ type: 'ability', ability, target: null, flank: false, score: v * 1.8 * Math.max(role.buff, 0.8) * bigMult });
       } else if (ability.target === 'allAllies') {
         const without = allies.filter((a) => !effectId || !hasEffect(a, effectId)).length;
         if (without < 2) continue;
@@ -415,8 +475,17 @@ export function chooseAction(ctx: AiContext, actor: Combatant, opts: ChooseOptio
         const casters = enemies.filter((e) => e.abilities.some((id) => ABILITIES[id]?.kind === 'spell')).length;
         for (const t of allies) {
           if (effectId && hasEffect(t, effectId)) continue;
+          // Tempo: worth the skills it brings back.
+          if (ability.cooldownShift) {
+            const v = tempoValue(ability, t);
+            if (v > 0) options.push({ type: 'ability', ability, target: t, flank: false, score: v * 2.2 * Math.max(role.buff, 0.8) * bigMult });
+            continue;
+          }
+          // Sheltering itself would be pointless; a wounded guardian shelters nobody.
+          if (def?.shelter && t.id === actor.id) continue;
           const exposure = t.line === 'front' ? 1 : 0.5;
           let score = (0.25 + (1 - hpFraction(t)) * 0.6) * exposure;
+          if (def?.shelter) score = (0.3 + (1 - hpFraction(t)) * 0.8) * (t.role === 'caster' || t.role === 'support' ? 1.1 : 0.8) * (hpFraction(actor) > 0.4 ? 1 : 0.3);
           // A fury or a boost to hit harder goes to the ally who hits hardest.
           if ((def?.mods?.damageMult ?? 1) > 1) score = 0.25 + 0.3 * ROLES[t.role].ai.damage;
           // A vow that keeps an ally standing is for one at death's door.

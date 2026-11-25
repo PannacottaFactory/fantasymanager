@@ -26,6 +26,15 @@ const MATCHES = [
     [['sandworm', 'burrow'], ['lamassu', 'sacred-vow'], ['mandrake', 'seed-pod'], ['giant-moth', 'mesmerize'], ['jackal-warden', 'unravel']],
     [['sea-serpent', 'submerge'], ['ettin', 'double-smash'], ['sun-lion', 'last-stand'], ['poltergeist', 'possession'], ['rat-swarm', 'plague-tide']],
   ],
+  // Wave 7
+  [
+    [['giant-squid', 'grasping-tentacle'], ['abyssal-turtle', 'shell-ward'], ['living-hive', 'royal-jelly'], ['sage-owl', 'wise-counsel'], ['cursed-marionette', 'bind-strings']],
+    [['mammoth', 'tusk-toss'], ['war-rhino', 'gore'], ['dream-sloth', 'lullaby'], ['reaper', 'mark-of-rot'], ['storm-jelly', 'chain-shock']],
+  ],
+  [
+    [['dune-shark', 'sand-dive'], ['sacred-scarab', 'sun-seal'], ['giant-porcupine', 'quill-storm'], ['smilodon', 'stalk'], ['cultist', 'dark-pact']],
+    [['giant-crab', 'claw-guard'], ['pangolin', 'roll-up'], ['giant-flytrap', 'snap-shut'], ['abyssal-angler', 'lure-light'], ['scarecrow', 'stand-watch']],
+  ],
 ];
 
 /** Basic attack of each species above (equipped with its skill). */
@@ -34,6 +43,10 @@ const BASIC = {
   mimic: 'lid-snap', rakshasa: 'tiger-claws', thunderbird: 'storm-talons', 'locust-swarm': 'stripping-bites', doppelganger: 'borrowed-blade',
   sandworm: 'grinding-maw', lamassu: 'lamassu-hooves', mandrake: 'root-lash', 'giant-moth': 'scale-dust', 'jackal-warden': 'khopesh',
   'sea-serpent': 'serpent-fangs', ettin: 'twin-clubs', 'sun-lion': 'golden-claws', poltergeist: 'flying-crockery', 'rat-swarm': 'gnawing-horde',
+  'giant-squid': 'beak-bite', 'abyssal-turtle': 'shell-ram', 'living-hive': 'stinger-swarm', 'sage-owl': 'piercing-stare', 'cursed-marionette': 'string-lash',
+  mammoth: 'mammoth-stomp', 'war-rhino': 'horn-thrust', 'dream-sloth': 'dream-haze', reaper: 'scythe-sweep', 'storm-jelly': 'static-sting',
+  'dune-shark': 'sand-jaws', 'sacred-scarab': 'mandible-clip', 'giant-porcupine': 'quill-jab', smilodon: 'saber-fangs', cultist: 'ritual-flame',
+  'giant-crab': 'pincer-snap', pangolin: 'scale-claws', 'giant-flytrap': 'snapping-maw', 'abyssal-angler': 'needle-teeth', scarecrow: 'pitchfork',
 };
 
 const browser = await chromium.launch();
@@ -87,8 +100,13 @@ for (let m = 0; m < MATCHES.length; m++) {
     const add = (k) => (count[k] = (count[k] ?? 0) + 1);
     for (const e of r.events) {
       if (e.type === 'attack') {
-        for (const f of ['chain', 'riposte', 'charmed', 'decoy', 'undying', 'ambush']) if (e[f]) add(`attack.${f}`);
+        for (const f of ['chain', 'riposte', 'charmed', 'decoy', 'undying', 'ambush', 'momentum', 'drank']) if (e[f]) add(`attack.${f}`);
       } else if (e.type === 'revive') add(e.by ? 'raise' : 'revive');
+      else if (e.type === 'displace') add(`displace.${e.line}`);
+      else if (e.type === 'splash') add(`splash.${e.cause}`);
+      else if (e.type === 'tempo') add(e.shift > 0 ? 'tempo.slow' : 'tempo.quick');
+      else if (e.type === 'frenzy' || e.type === 'warded') add(e.type);
+      else if (e.type === 'effectTick' && e.effect === 'necrotic') add('rot');
       else if (e.type === 'dispel') add(e.stolen ? 'steal' : 'dispel');
       else if (e.type === 'effectApplied') add(`+${e.effect}`);
       else if (e.type === 'effectTick' && ['ticking-bomb', 'seed-pod', 'haunted'].includes(e.effect)) add(`blast.${e.effect}`);
