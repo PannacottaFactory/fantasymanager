@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { fxLayer } from '../../fx/FxLayer.tsx';
 import type { TargetPriority } from '../../../data/schema.ts';
 import type { Combat } from '../../../engine/combat/combat.ts';
@@ -6,14 +6,15 @@ import { aiBreakDecision, DEFAULT_AI_STYLE, readTarget } from '../../../engine/c
 import { elementMultiplier, hpFraction, staminaFraction } from '../../../engine/combat/formulas.ts';
 import { levelOfAbility } from '../../../engine/progression/levels.ts';
 import { ABILITIES } from '../../../data/abilities.ts';
-import { KindIcon } from '../../components/AbilityCard.tsx';
+import { KindIcon, abilityColor } from '../../components/AbilityCard.tsx';
+import { useRowDrag } from '../../components/rowDrag.ts';
 import type { BreakDecision, Combatant, SubstitutionDecision } from '../../../engine/combat/types.ts';
 import type { Aggression, Stance, TeamOrders } from '../../../engine/model.ts';
 import { abilityText, roleText, speciesName } from '../../../engine/text/localize.ts';
-import { Bar, Crest, ElementDots, Modal } from '../../components/common.tsx';
-import { hpColor, moraleKey, moraleColor } from '../../format.ts';
+import { Bar, Crest, ElementDots, FATIGUE_SLIVER, Modal } from '../../components/common.tsx';
+import { fatigueColor, hpColor, moraleKey, moraleColor } from '../../format.ts';
 import { useT } from '../../i18n/index.ts';
-import { RoleLabel, UiIcon } from '../../icons/Icon.tsx';
+import { RoleIcon, RoleLabel, SpeciesIcon, UiIcon } from '../../icons/Icon.tsx';
 import { breakSituation, readTalk } from '../../../engine/combat/talks.ts';
 import { TalkPicker } from '../../components/TeamTalk.tsx';
 import { ROLE_IDS } from '../../../data/roles.ts';
@@ -21,6 +22,8 @@ import { SPECIES } from '../../../data/species.ts';
 import type { Line, RoleId } from '../../../data/schema.ts';
 
 const TARGETS: TargetPriority[] = ['nearest', 'weakest', 'strongest', 'casters', 'threat'];
+
+type DropGroup = 'field' | 'bench';
 
 interface Props {
   combat: Combat;
@@ -73,6 +76,25 @@ export function BreakPanel({ combat, onResume }: Props) {
   };
   // Another creature comes on: its role and order are its own again (the line chosen stays).
   const setIn = (outId: string, inId: string) => setSubs(subs.map((s) => (s.outId === outId ? { outId, inId, line: s.line } : s)));
+  /** A substitute comes on for a creature (null = stays on the bench). Its role and order stay; the line follows the new spot. */
+  const bringOn = (inId: string, outId: string | null) => {
+    const sub = subs.find((x) => x.inId === inId);
+    if (outId && sub?.outId === outId) return;
+    const rest = subs.filter((x) => x.inId !== inId && x.outId !== outId);
+    if (outId && rest.length >= subsLeft) return;
+    setSubs(outId ? [...rest, { outId, inId, role: sub?.role, stance: sub?.stance }] : rest);
+  };
+  // As in Tactics, rows are dragged: a substitute onto the creature it replaces, or the other way round.
+  const isSub = (id: string) => bench.some((b) => b.id === id);
+  const { drag, start } = useRowDrag<DropGroup>((id, to) => {
+    if (!to.row || isSub(id) === isSub(to.row)) return;
+    if (isSub(id)) bringOn(id, to.row);
+    else bringOn(to.row, id);
+  });
+  const dragFrom: DropGroup | null = drag ? (isSub(drag.id) ? 'bench' : 'field') : null;
+  const dragClass = (id: string, group: DropGroup) =>
+    `${bench.length > 0 ? 'drag-row' : ''} ${drag?.id === id ? 'dragging' : ''} ${drag?.row === id && dragFrom !== group ? 'drop-over' : ''}`;
+  const dropClass = (group: DropGroup) => (drag && dragFrom !== group ? 'drop-target' : '');
   const patchSub = (outId: string, p: Partial<SubstitutionDecision>) => setSubs(subs.map((s) => (s.outId === outId ? { ...s, ...p } : s)));
   const resume = () => {
     const stanceChanges = Object.entries(stances)
@@ -172,12 +194,17 @@ export function BreakPanel({ combat, onResume }: Props) {
                 <th>{t('col.substitute')}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className={`group grp-starter ${dropClass('field')}`} data-drop-group="field">
               {mine.map((c) => {
                 const down = c.state !== 'active';
                 const sub = subs.find((s) => s.outId === c.id);
                 return (
-                  <tr key={c.id} className={`${down ? 'dim' : ''} ${c.state === 'ko' ? 'ko-row' : ''} ${sub ? 'swap-row' : ''}`}>
+                  <tr
+                    key={c.id}
+                    data-row-id={c.id}
+                    onPointerDown={bench.length > 0 ? (e) => start(e, c.id) : undefined}
+                    className={`${dragClass(c.id, 'field')} ${down ? 'dim' : ''} ${c.state === 'ko' ? 'ko-row' : ''} ${sub ? 'swap-row' : ''}`}
+                  >
                     <td>
                       <span className="row" style={{ gap: 6 }}>
                         <Crest speciesId={c.speciesId} name={c.name} /> {c.name} {down && <span className="tag">{stateTag(c.state)}</span>}
@@ -227,31 +254,55 @@ export function BreakPanel({ combat, onResume }: Props) {
         {bench.length === 0 && <div className="muted">{t('break.noBench')}</div>}
 
         {bench.length > 0 && (
-          <div>
-            <h4 style={{ margin: '4px 0 6px' }}>{t('break.benchTitle')}</h4>
-            <div className="bench-cards">
-              {bench.map((b) => {
-                const sub = subs.find((x) => x.inId === b.id);
-                return (
-                  <BenchCard
-                    key={b.id}
-                    c={b}
-                    foes={combat.active(1)}
-                    cfg={cfg}
-                    sub={sub ?? null}
-                    outLine={sub ? combat.get(sub.outId).line : null}
-                    options={mine.filter((m) => !outIds.has(m.id) || subs.find((x) => x.outId === m.id)?.inId === b.id)}
-                    canAdd={!!sub || subs.length < subsLeft}
-                    onPick={(outId) => {
-                      const rest = subs.filter((x) => x.inId !== b.id && x.outId !== outId);
-                      // Same substitute for another creature: its role and order stay, the line follows the new spot.
-                      setSubs(outId ? [...rest, { outId, inId: b.id, role: sub?.role, stance: sub?.stance }] : rest);
-                    }}
-                    onPatch={(p) => sub && patchSub(sub.outId, p)}
-                  />
-                );
-              })}
-            </div>
+          <div className="table-wrap squad-table break-bench">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th />
+                  <th>{t('col.name')}</th>
+                  <th>{t('col.condition')}</th>
+                  <th>{t('col.role')}</th>
+                  <th>{t('col.line')}</th>
+                  <th title={t('col.orders.title')}>{t('col.orders')}</th>
+                  <th>{t('col.build')}</th>
+                  <th className="num">{t('col.hp')}</th>
+                  <th>{t('col.morale')}</th>
+                  <th title={t('break.matchups.title')}>{t('break.matchups')}</th>
+                  <th>{t('break.enterFor')}</th>
+                </tr>
+              </thead>
+              <tbody className={`group grp-bench ${dropClass('bench')}`} data-drop-group="bench">
+                <tr className="group-head">
+                  <td colSpan={11}>
+                    <span className="group-title">
+                      <b>{t('break.benchTitle')}</b>
+                      <span className="mono">{bench.length}</span>
+                      <span className="faint">{t('break.dragHint')}</span>
+                    </span>
+                  </td>
+                </tr>
+                {bench.map((b) => {
+                  const sub = subs.find((x) => x.inId === b.id);
+                  return (
+                    <BenchTableRow
+                      key={b.id}
+                      c={b}
+                      foes={combat.active(1)}
+                      cfg={cfg}
+                      sub={sub ?? null}
+                      outLine={sub ? combat.get(sub.outId).line : null}
+                      options={mine.filter((m) => !outIds.has(m.id) || sub?.outId === m.id)}
+                      canAdd={!!sub || subs.length < subsLeft}
+                      stateTag={stateTag}
+                      onPick={(outId) => bringOn(b.id, outId)}
+                      onPatch={(p) => sub && patchSub(sub.outId, p)}
+                      className={dragClass(b.id, 'bench')}
+                      onPointerDown={(e) => start(e, b.id)}
+                    />
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -333,12 +384,24 @@ function StanceSelect({ value, onChange, className, title, disabled }: { value: 
   );
 }
 
+/** Element match-ups one way: the mark, then the crests of the foes still standing. */
+function MatchUp({ foes, className, title, mark }: { foes: Combatant[]; className: string; title: string; mark: string }) {
+  if (foes.length === 0) return null;
+  return (
+    <span className={`bb-match ${className}`} title={title}>
+      {mark}
+      {foes.map((f) => (
+        <Crest key={f.id} speciesId={f.speciesId} name={f.name} size={18} />
+      ))}
+    </span>
+  );
+}
+
 /**
- * A substitute at a break, kept short so the bench fits without scrolling: who it is, what it brings (health, morale,
- * fatigue, element match-ups as the crests of the creatures still standing, abilities), then who it replaces and,
- * once chosen, the role, line and order it comes on with.
+ * A substitute at a break, laid out as in Tactics (grip, name, fatigue, role, line, order, skills, health), then its
+ * morale, its element match-ups and who it replaces. Role, line and order open once it comes on: nothing moves.
  */
-function BenchCard({
+function BenchTableRow({
   c,
   foes,
   cfg,
@@ -346,8 +409,11 @@ function BenchCard({
   outLine,
   options,
   canAdd,
+  stateTag,
   onPick,
   onPatch,
+  className,
+  onPointerDown,
 }: {
   c: Combatant;
   foes: Combatant[];
@@ -356,8 +422,11 @@ function BenchCard({
   outLine: Line | null;
   options: Combatant[];
   canAdd: boolean;
+  stateTag: (s: string) => string;
   onPick: (outId: string | null) => void;
   onPatch: (p: Partial<SubstitutionDecision>) => void;
+  className: string;
+  onPointerDown: (e: ReactPointerEvent<HTMLTableRowElement>) => void;
 }) {
   const { t, lang } = useT();
   const strong = foes.filter((f) => c.elements.some((e) => elementMultiplier(e, f.elements, cfg) > 1));
@@ -365,104 +434,95 @@ function BenchCard({
   const fatigue = Math.round(c.preFatigue);
   const role = sub?.role ?? c.role;
   const natural = SPECIES[c.speciesId]?.roles ?? [];
-  const tired = c.stamina < c.maxStamina * 0.99;
-  const subOut = sub ? (options.find((o) => o.id === sub.outId) ?? null) : null;
+  const level = levelOfAbility(c.ability, cfg);
   return (
-    <div className={`bench-card ${sub ? 'chosen' : ''}`}>
-      {subOut && (
-        <div className="bc-swap">
-          <span className="tag good">{t('break.comesOn')}</span> {t('break.replacesShort')} <Crest speciesId={subOut.speciesId} name={subOut.name} size={18} /> <b className="ellipsis">{subOut.name}</b>
-        </div>
-      )}
-      <div className="bc-head">
-        <Crest speciesId={c.speciesId} name={c.name} size={30} />
-        <div className="bc-id">
-          <b className="ellipsis">{c.name}</b>
-          <small className="muted ellipsis">
-            <ElementDots speciesId={c.speciesId} /> {speciesName(c.speciesId, lang)} · {t('break.level', { n: levelOfAbility(c.ability, cfg) })}
-          </small>
-        </div>
-        <span className="bc-role">
-          <RoleLabel role={role} />
-          {!natural.includes(role) && (
-            <span className="tag bad" title={t('break.offRole.title')}>
-              {t('break.offRole')}
-            </span>
-          )}
+    <tr data-row-id={c.id} onPointerDown={onPointerDown} className={`${className} ${sub ? 'sub-on' : ''}`}>
+      <td>
+        <span className="drag-grip" title={t('break.dragHint')} aria-hidden="true">
+          ⠿
         </span>
-      </div>
-      <div className="bc-line">
-        <span>{t('break.hpStats', { hp: c.maxHp })}</span>
-        <span style={{ color: moraleColor(c.morale) }}>{t(moraleKey(c.morale))}</span>
-        {fatigue > 0 && <span className="warn-text">{t('break.fatigue', { n: fatigue })}</span>}
-      </div>
-      {tired && <Bar thin value={c.stamina} max={c.maxStamina} color="var(--stamina)" title={`${t('col.stamina')} ${Math.round(staminaFraction(c) * 100)} %`} />}
-      {(strong.length > 0 || weak.length > 0) && (
-        <div className="bc-matchup">
-          {strong.length > 0 && (
-            <span className="good-text" title={t('break.strongVs', { names: strong.map((f) => f.name).join(', ') })}>
-              ▲
-              {strong.map((f) => (
-                <Crest key={f.id} speciesId={f.speciesId} name={f.name} size={18} />
-              ))}
-            </span>
-          )}
-          {weak.length > 0 && (
-            <span className="bad-text" title={t('break.weakVs', { names: weak.map((f) => f.name).join(', ') })}>
-              ▼
-              {weak.map((f) => (
-                <Crest key={f.id} speciesId={f.speciesId} name={f.name} size={18} />
-              ))}
-            </span>
-          )}
-        </div>
-      )}
-      <div className="bc-abilities">
-        {c.abilities.slice(0, 5).map((a) => (
-          <span key={a} title={abilityText(a, lang).description}>
-            {ABILITIES[a] && <KindIcon kind={ABILITIES[a]!.kind} />} {abilityText(a, lang).name}
+      </td>
+      <td>
+        <span className="sq-who">
+          <Crest speciesId={c.speciesId} name={c.name} level={level} />
+          <span className="sq-who-text">
+            <b>{c.name}</b>
+            <small>
+              <SpeciesIcon id={c.speciesId} /> <span className="bb-species">{speciesName(c.speciesId, lang)}</span> <ElementDots speciesId={c.speciesId} /> {t('break.level', { n: level })}
+            </small>
           </span>
-        ))}
-      </div>
-      <div className="bc-enter">
-        <label className="bc-field wide">
-          <span className="muted">{t('break.enterFor')}</span>
-          <select className="compact" value={sub?.outId ?? ''} disabled={!canAdd} onChange={(e) => onPick(e.target.value || null)}>
-            <option value="">{t('break.stayBench')}</option>
-            {options.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name} ({roleText(o.role, lang).name}, {Math.round(hpFraction(o) * 100)} %{o.state !== 'active' ? `, ${o.state.toUpperCase()}` : ''})
+        </span>
+      </td>
+      <td>
+        <span className="cond-cell" title={`${t('col.fatigue')} ${fatigue} %\n${t('col.stamina')} ${Math.round(staminaFraction(c) * 100)} %`}>
+          <Bar value={Math.max(fatigue, FATIGUE_SLIVER)} max={100} color={fatigueColor(fatigue)} />
+        </span>
+      </td>
+      <td>
+        <span className="row" style={{ gap: 4 }}>
+          <RoleIcon role={role} />
+          <select
+            className={`compact ${natural.includes(role) ? '' : 'off-role'}`}
+            title={natural.includes(role) ? t('break.subRole.title') : t('break.offRole.title')}
+            value={role}
+            disabled={!sub}
+            onChange={(e) => onPatch({ role: e.target.value as RoleId })}
+          >
+            {ROLE_IDS.map((r) => (
+              <option key={r} value={r}>
+                {roleText(r, lang).name}
+                {natural.includes(r) ? '' : ` (${t('break.offRole')})`}
               </option>
             ))}
           </select>
-        </label>
-        {sub && (
-          <>
-            <label className="bc-field" title={t('break.subRole.title')}>
-              <span className="muted">{t('col.role')}</span>
-              <select className="compact" value={role} onChange={(e) => onPatch({ role: e.target.value as RoleId })}>
-                {ROLE_IDS.map((r) => (
-                  <option key={r} value={r}>
-                    {roleText(r, lang).name}
-                    {natural.includes(r) ? '' : ` (${t('break.offRole')})`}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="bc-field" title={t('break.subLine.title')}>
-              <span className="muted">{t('col.line')}</span>
-              <select className="compact" value={sub.line ?? outLine ?? 'front'} onChange={(e) => onPatch({ line: e.target.value as Line })}>
-                <option value="front">{t('line.front')}</option>
-                <option value="back">{t('line.back')}</option>
-              </select>
-            </label>
-            <label className="bc-field" title={t('break.subStance.title')}>
-              <span className="muted">{t('col.orders')}</span>
-              <StanceSelect value={sub.stance ?? c.stance} onChange={(stance) => onPatch({ stance })} />
-            </label>
-          </>
-        )}
-      </div>
-    </div>
+        </span>
+      </td>
+      <td>
+        <select
+          className="compact"
+          title={t('break.subLine.title')}
+          value={sub ? (sub.line ?? outLine ?? 'front') : ''}
+          disabled={!sub}
+          onChange={(e) => onPatch({ line: e.target.value as Line })}
+        >
+          {!sub && <option value="">—</option>}
+          <option value="front">{t('line.front')}</option>
+          <option value="back">{t('line.back')}</option>
+        </select>
+      </td>
+      <td>
+        <StanceSelect title={t('break.subStance.title')} disabled={!sub} value={sub?.stance ?? c.stance} onChange={(stance) => onPatch({ stance })} />
+      </td>
+      <td>
+        <span className="bb-skills">
+          {c.abilities
+            .filter((a) => ABILITIES[a])
+            .map((a) => (
+              <span key={a} className="build-chip" style={{ ['--c' as string]: abilityColor(a, c.elements) }} title={`${abilityText(a, lang).name}
+${abilityText(a, lang).description}`}>
+                <KindIcon kind={ABILITIES[a]!.kind} /> {abilityText(a, lang).name}
+              </span>
+            ))}
+        </span>
+      </td>
+      <td className="num">{Math.round(c.hp) < c.maxHp ? `${Math.round(c.hp)}/${c.maxHp}` : c.maxHp}</td>
+      <td style={{ color: moraleColor(c.morale) }}>{t(moraleKey(c.morale))}</td>
+      <td>
+        <span className="bb-matchups">
+          <MatchUp foes={strong} className="good-text" mark="▲" title={t('break.strongVs', { names: strong.map((f) => f.name).join(', ') })} />
+          <MatchUp foes={weak} className="bad-text" mark="▼" title={t('break.weakVs', { names: weak.map((f) => f.name).join(', ') })} />
+        </span>
+      </td>
+      <td>
+        <select className={`compact bb-for ${sub ? 'incoming' : ''}`} title={t('break.enterFor')} value={sub?.outId ?? ''} disabled={!canAdd} onChange={(e) => onPick(e.target.value || null)}>
+          <option value="">{t('break.stayBench')}</option>
+          {options.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name} ({roleText(o.role, lang).name}, {Math.round(hpFraction(o) * 100)} %{o.state !== 'active' ? `, ${stateTag(o.state)}` : ''})
+            </option>
+          ))}
+        </select>
+      </td>
+    </tr>
   );
 }

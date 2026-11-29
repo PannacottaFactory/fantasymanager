@@ -88,7 +88,7 @@ export function Bar({ value, max, color, thin, title, ghost, ticks }: { value: n
  * Exact fatigue in the tooltip.
  */
 /** Width (%) of the fatigue bar of a rested creature, so the gauge is never invisible. */
-const FATIGUE_SLIVER = 5;
+export const FATIGUE_SLIVER = 5;
 
 export function ConditionCell({ c }: { c: Creature }) {
   const tr = useT();

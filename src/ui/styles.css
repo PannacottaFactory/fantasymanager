@@ -1500,25 +1500,32 @@ tr.drag-row:hover .drag-grip { color: var(--accent); }
 :root[data-effects='reduced'] .live.ko-shake { animation: none; }
 
 /* ——— Break panel: substitutes ——— */
-/* Component: substitute card. Kept short (identity, one line of facts, match-ups as crests, abilities, then the entry
-   controls on a small grid) so the whole bench sits side by side without scrolling. */
-.bench-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--sp-2); }
-.bench-card { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) 10px; background: var(--panel-2); display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-md); min-width: 0; }
-.bench-card.chosen { border-color: var(--home); box-shadow: inset 3px 0 0 var(--home); }
-.bench-card .bc-head { display: flex; gap: var(--sp-2); align-items: center; min-width: 0; }
-.bench-card .bc-id { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25; }
-.bench-card .bc-id b { font-size: var(--fs-body-sm); }
-.bench-card .bc-id small { font-size: var(--fs-sm); }
-.bench-card .bc-role { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
-.bench-card .bc-line { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--muted); }
-.bench-card .bc-matchup { display: flex; flex-wrap: wrap; gap: 2px 14px; }
-.bench-card .bc-matchup > span { display: inline-flex; align-items: center; gap: 3px; cursor: help; }
-.bench-card .bc-abilities { display: flex; flex-wrap: wrap; gap: 3px; font-size: var(--fs-sm); }
-.bench-card .bc-abilities span { border: 1px solid var(--border); border-radius: var(--r-sm); padding: 0 5px; }
-.bench-card .bc-enter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1) 6px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); }
-.bench-card .bc-field { display: flex; flex-direction: column; gap: 1px; min-width: 0; font-size: var(--fs-sm); }
-.bench-card .bc-field.wide { grid-column: 1 / -1; }
-.bench-card .bc-field select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+/* The bench as in Tactics: one row per substitute, skills as chips, who it replaces at the end. */
+.break-bench table.data td { vertical-align: middle; }
+/* One line per substitute, as tall as the creatures on the field. */
+.break-bench tbody tr.drag-row td { height: 2.12rem; }
+.break-bench .sq-who { display: flex; }
+.break-bench .sq-who-text { align-items: center; }
+.break-bench .cond-cell { display: block; width: 3.5rem; }
+.break-bench tr.sub-on td { background: color-mix(in srgb, var(--home) 7%, transparent); }
+.break-bench tr.sub-on td:first-child { box-shadow: inset 3px 0 0 var(--home); }
+.bb-skills { display: flex; gap: 3px; }
+.bb-skills .build-chip { display: inline-block; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-matchups { display: flex; gap: var(--sp-2); }
+.bb-match { display: inline-flex; align-items: center; gap: 3px; cursor: help; }
+.break-bench select.off-role { color: var(--bad); }
+.break-bench td .row select { width: 8.5rem; text-overflow: ellipsis; }
+.break-bench select.bb-for { width: 9.5rem; text-overflow: ellipsis; }
+/* Narrow screens: the species keeps its icon, the skills shorten (names on hover). */
+@media (max-width: 1600px) {
+  .bb-species { display: none; }
+  .bb-skills .build-chip { max-width: 6rem; }
+  .break-bench select.bb-for { width: 8rem; }
+  .break-bench .cond-cell { width: 2.5rem; }
+  .bb-match { gap: 1px; }
+  .bb-match .crest { width: 15px; height: 15px; }
+  .break-bench td .row select { width: 7.5rem; }
+}
 
 /* ——— League: pyramid, division hero, competitions, honours ——— */
 /* Division metals, bottom to top: bronze (D4), silver (D3), gold (D2), platinum (D1). */
@@ -1958,9 +1965,9 @@ tr.comp-row-bracket > td { padding: 8px 4px 14px; }
 .break-hint { font-size: var(--fs-sm); align-self: center; cursor: help; }
 /* The break window: as wide as the screen allows, so the substitute fits on the line of the creature it replaces. */
 .dialog.wide.break-dialog { width: min(1640px, calc(100vw - 24px)); }
-/* Held at the top, not centred: a substitute card growing must not move the window. */
+/* Held at the top, not centred: a change of content must not move the window. */
 .overlay > .dialog.break-dialog { align-self: start; }
-/* Substitute cell: the button, then who comes on with its basics (line and role details on its card). */
+/* Substitute cell: the button, then who comes on with its basics (line and role details on its bench row). */
 .sub-cell { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
 /* The column keeps the room of a substitute from the start: choosing one moves nothing on the line. */
 .break-dialog td.sub-td { width: 38rem; position: relative; }
@@ -1978,7 +1985,6 @@ table.data tr.swap-row td { background: color-mix(in srgb, var(--home) 7%, trans
 table.data tr.swap-row td:not(.sub-td) > * { opacity: 0.5; }
 .swap-arrow { color: var(--home); font-weight: 700; }
 table.data tr.swap-row td:first-child { box-shadow: inset 3px 0 0 var(--home); }
-.bench-card .bc-swap { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: var(--fs-sm); color: var(--home); padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--home) 35%, transparent); }
 
 .kind-icon { display: inline-flex; vertical-align: -0.12em; }
 .dom-icon { display: inline-flex; vertical-align: -0.15em; }
@@ -1993,7 +1999,6 @@ table.data tr.swap-row td:first-child { box-shadow: inset 3px 0 0 var(--home); }
 .rename-input { font: inherit; font-size: var(--fs-base); padding: 2px 6px; width: 16rem; max-width: 50vw; }
 .dialog.wide > .stack { align-items: stretch; width: 100%; }
 .dialog.wide > .stack > * { width: 100%; }
-.dialog.wide .bench-cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 
 /* ——— Navigation tabs ——— */
 .nav .nav-tab { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-md) var(--r-md) 0 0; padding-inline: 10px; }
@@ -4669,6 +4674,8 @@ table.hn-table tr.champ td { background: color-mix(in srgb, var(--gold) 8%, tran
 }
 .opp-peek-head { display: flex; align-items: center; font-family: var(--font-title); font-size: var(--fs-base); }
 .opp-peek-card .panel { padding: 8px 10px; margin: 0; }
+/* No face-off here: the fatigue gauge reads left to right, not mirrored as in the pre-match line-ups. */
+.prematch-lineups.opp-peek-card .side-away .lineup-row .bar { transform: none; }
 .opp-peek-note { font-size: var(--fs-xs); }
 .opp-elems { display: flex; flex-direction: column; gap: var(--sp-1); }
 .opp-elems-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-1); font-size: var(--fs-body-sm); }
