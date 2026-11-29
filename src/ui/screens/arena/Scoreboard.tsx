@@ -107,7 +107,7 @@ const AURA: Record<string, string> = {
   charmed: 'charm', possessed: 'charm', 'ticking-bomb': 'bomb', 'seed-pod': 'bomb', haunted: 'bomb', 'last-stand': 'undying', vowed: 'undying',
   burrowed: 'burrow', submerged: 'burrow', 'mirror-images': 'images', 'sticky-hide': 'riposte', parrying: 'riposte',
   inked: 'ink', necrotic: 'necro', strung: 'strings', sealed: 'ward', sheltered: 'shelter', 'rolled-up': 'stone', unstoppable: 'rally',
-  forewarned: 'evasive',
+  forewarned: 'evasive', 'keen-sighted': 'aim', 'killer-instinct': 'keen',
 };
 function auras(c: CombatantView): string[] {
   if (c.state !== 'active') return [];

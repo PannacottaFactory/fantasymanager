@@ -1,7 +1,7 @@
 # Fantasy Manager — project guide
 
 Deep fantasy arena-league management game in the spirit of Football Manager. The player runs a stable of creatures
-(117 species), never controls fights: a deterministic turn-based simulation resolves them. 100 % front-end, deployed on
+(121 species), never controls fights: a deterministic turn-based simulation resolves them. 100 % front-end, deployed on
 GitHub Pages (https://github.com/PannacottaFactory/fantasymanager, `.github/workflows/deploy.yml`, `noindex`).
 
 **Where the details live** (read only what the task needs — search by keyword, don't load whole files):

@@ -131,6 +131,11 @@ const SPECIES = {
   'giant-flytrap': 'venus-flytrap',
   pangolin: 'pangolin',
   'giant-crab': 'sad-crab',
+  // Wave 8
+  lynx: 'lynx-head',
+  chameleon: 'chameleon-glyph',
+  vulture: 'vulture',
+  totem: 'totem-head',
 };
 
 /** Interface icons. */
@@ -183,6 +188,14 @@ const UI = {
   'news-relegation': 'team-downgrade',
   'news-retirement': 'sunset',
   'news-death': 'candle-skull',
+  'save-arrow': 'save-arrow',
+  'bug-report': 'bug-net',
+  'news-rise': 'rocket',
+  'news-fall': 'falling',
+  'news-holderStruggles': 'cracked-shield',
+  'news-newcomerLeads': 'sprint',
+  'news-titleRace': 'crossed-swords',
+  'news-pointsRecord': 'achievement',
   'medal-matches': 'visored-helm',
   'medal-wins': 'laurels',
   'medal-kos': 'scythe',

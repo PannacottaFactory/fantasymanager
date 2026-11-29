@@ -377,12 +377,43 @@ export type NewsItem = { id: string; season: number; matchday: number } & (
   | { kind: 'bigTransfer'; name: string; from: string | null; to: string; fee: number }
   | { kind: 'starInjury'; name: string; team: string; weeks: number }
   | { kind: 'cupWinner'; team: string; tournament?: string }
-  | { kind: 'champion'; team: string; division: number }
+  /** `inARow` ≥ 2: titles in a row; `since`: season of its previous title (a long wait); `first`: first title ever. */
+  | { kind: 'champion'; team: string; division: number; inARow?: number; since?: number; first?: boolean }
   | { kind: 'promotion'; teams: string[]; division: number }
   | { kind: 'relegation'; teams: string[]; division: number }
   | { kind: 'retirement'; name: string; team: string }
   | { kind: 'death'; name: string; team: string }
+  // ——— Storylines (league chronicle) ———
+  /** Promoted `inARow` seasons in a row, now in `division`. */
+  | { kind: 'rise'; team: string; division: number; inARow: number }
+  /** Relegated to `division`: champion last season (`holder`) or a second relegation in a row (`double`). */
+  | { kind: 'fall'; team: string; division: number; reason: 'holder' | 'double' }
+  /** Last season's champion of the top division sits in its relegation places. */
+  | { kind: 'holderStruggles'; team: string; division: number; position: number }
+  /** A stable promoted this season takes the lead of its new division. */
+  | { kind: 'newcomerLeads'; team: string; division: number }
+  /** `left` matchdays to go, the top two `gap` points apart. */
+  | { kind: 'titleRace'; teams: [string, string]; division: number; gap: number; left: number }
+  /** Most points ever by a champion of the division (`previous`: the old record). */
+  | { kind: 'pointsRecord'; team: string; division: number; points: number; previous: number }
 );
+
+/** A finished season, as the league chronicle remembers it. */
+export interface ChronicleSeason {
+  season: number;
+  /** Final league order (team ids) of each division, index 0 = top division. */
+  tables: string[][];
+  /** Points of each division's champion. */
+  top: number[];
+}
+
+/** Memory of the league, read for storylines (absent in older saves: an empty memory). */
+export interface Chronicle {
+  /** Finished seasons, oldest first. */
+  seasons: ChronicleSeason[];
+  /** Storylines already told this season (keys carry the season). */
+  told: string[];
+}
 
 /** A creature of the player's stable who died after a match (kept for the memorial). */
 export interface FallenCreature {
@@ -475,6 +506,8 @@ export interface GameState {
   fans?: FansState;
   facilities: Record<string, Facilities>;
   news: NewsItem[];
+  /** League memory for storylines (absent in older saves: none yet). */
+  chronicle?: Chronicle;
   // ——— Identities & difficulty ———
   difficulty: DifficultyId;
   /** The player's last matches, replayable (most recent last). */

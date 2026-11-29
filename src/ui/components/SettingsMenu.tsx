@@ -8,6 +8,8 @@ import { COLOR_BLIND, LAYOUTS, READ_FONTS, RETRO_FILTERS, RETRO_FONTS, TEXT_SIZE
 import type { StringKey } from '../i18n/strings.ts';
 import { UiIcon } from '../icons/Icon.tsx';
 import { play, SOUND_ENABLED } from '../sound/sfx.ts';
+import { BUILD_LABEL } from '../support/buildInfo.ts';
+import { downloadBugReport } from '../support/diagnostics.ts';
 
 export function SettingsMenu() {
   const { t } = useT();
@@ -105,10 +107,20 @@ export function SettingsMenu() {
             </div>
           </div>
           <div className="settings-block">
-            <span className="settings-label">{t('settings.retroFont')}</span>
-            <div className="opt-seg retro-opts" role="radiogroup" aria-label={t('settings.retroFont')}>
-              {RETRO_FONTS.map((f) => (
-                <button key={f} className={`rf-${f} ${f === retroFont ? 'on' : ''}`} onClick={() => setRetroFont(f)} role="radio" aria-checked={f === retroFont} title={f === 'off' ? undefined : t(`retroFont.tip.${f}` as StringKey)}>
+            <span className="settings-label">{t('settings.font')}</span>
+            <div className="opt-seg retro-opts font-opts" role="radiogroup" aria-label={t('settings.font')}>
+              {/* One font choice: the retro fonts and the reading fonts are exclusive (both replace the body font). */}
+              <button className={retroFont === 'off' && readFont === 'off' ? 'on' : ''} onClick={() => { setRetroFont('off'); setReadFont('off'); }} role="radio" aria-checked={retroFont === 'off' && readFont === 'off'}>
+                <small>{t('readFont.off')}</small>
+              </button>
+              {/* First row: standard + reading fonts; second row: retro fonts (grid of 4 columns). */}
+              {READ_FONTS.filter((f) => f !== 'off').map((f) => (
+                <button key={f} className={`rd-${f} ${f === readFont ? 'on' : ''}`} onClick={() => { setRetroFont('off'); setReadFont(f); }} role="radio" aria-checked={f === readFont} title={t(`readFont.tip.${f}` as StringKey)}>
+                  <small>{t(`readFont.${f}` as StringKey)}</small>
+                </button>
+              ))}
+              {RETRO_FONTS.filter((f) => f !== 'off').map((f) => (
+                <button key={f} className={`rf-${f} ${f === retroFont && readFont === 'off' ? 'on' : ''}`} onClick={() => { setReadFont('off'); setRetroFont(f); }} role="radio" aria-checked={f === retroFont && readFont === 'off'} title={t(`retroFont.tip.${f}` as StringKey)}>
                   <small>{t(`retroFont.${f}` as StringKey)}</small>
                 </button>
               ))}
@@ -121,16 +133,6 @@ export function SettingsMenu() {
               {COLOR_BLIND.map((c) => (
                 <button key={c} className={c === colorblind ? 'on' : ''} onClick={() => setColorblind(c)} role="radio" aria-checked={c === colorblind} title={c === 'off' ? undefined : t(`cvd.tip.${c}` as StringKey)}>
                   <small>{t(`cvd.${c}` as StringKey)}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="settings-block">
-            <span className="settings-label">{t('settings.readFont')}</span>
-            <div className="opt-seg retro-opts" role="radiogroup" aria-label={t('settings.readFont')}>
-              {READ_FONTS.map((f) => (
-                <button key={f} className={`rd-${f} ${f === readFont ? 'on' : ''}`} onClick={() => setReadFont(f)} role="radio" aria-checked={f === readFont} title={f === 'off' ? undefined : t(`readFont.tip.${f}` as StringKey)}>
-                  <small>{t(`readFont.${f}` as StringKey)}</small>
                 </button>
               ))}
             </div>
@@ -172,6 +174,13 @@ export function SettingsMenu() {
             </span>
           </div>
           )}
+          <div className="settings-sep" />
+          <div className="settings-foot">
+            <button className="btn small" title={t('report.hint')} onClick={downloadBugReport}>
+              <UiIcon name="bug-report" size="1.1em" /> {t('report.button')}
+            </button>
+            <small className="faint mono">{t('settings.version', { v: BUILD_LABEL })}</small>
+          </div>
         </div>
       )}
     </div>

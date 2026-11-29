@@ -415,3 +415,27 @@ match-start morale stays light. No decay: bonds pile up slowly, departures clear
 Then a light wear: a bond not fought together that week fades to neutral with 1.5 % a week. Measured (2 worlds ×
 4 seasons): per stable friends / rivals 2 / 1 → 3.1 / 2.6 → 3.4 / 3.4 → 2.9 / 2.9 → 3.0 / 3.2 (stable from season 2),
 among starters ≈ 0.5 friends and 0.5 rivals; ≈ 1.4 bonds fade a season in the player's stable.
+- [x] **Wave 8** (+4 → 121 species, 19 abilities, 2 effects): lynx, chameleon, vulture, totem, all built around allied
+  buffs: `keen-sighted` (+15 % to hit) and `killer-instinct` (+25 % crit), both plain `mods` effects (no new event,
+  older matches unchanged). First drafted at +10 % / +15 %: worth less than a war cry (+12 % damage and +5 % to hit for
+  all), since a crit only adds 60 % (+15 % crit ≈ +9 % damage) and the hit cap (97 %) eats part of the aim bonus.
+  Elements fill the rarest ones (before: earth 48, shadow 40, nature 27, air 24, water 22, light 21, fire 20).
+  AI: a single-ally buff with `hitBonus` / `critBonus` goes to the hardest hitter (same rule as damage boosts; no
+  existing ability affected). Signature buff placed 4th in the skill list (with it 1st, AI teams equipped it in 1 to 2
+  of 40 matches, defaults take the latest unlocked skill; 4th: 27 to 39 of 40) and added to the AI play styles
+  (execute, curse, skies, fortress). Marks / auras `aim` and `keen`. `tests/wave5.test.ts` corrosion test made
+  independent of the target's own passives (the new species pool drew one with armour); `tests/effects.test.ts` stack
+  check plays against a fixed opponent over 3 seeds (a random opponent changed with every new species). Prices (`valueMult`) and the
+  buff values estimated by hand at first. Tests `tests/wave8.test.ts`.
+- [x] **Prices of waves 7 and 8 measured** (Nov 2026, `sim:species --matches 1000`, mean win 52.0 %): `valueMult` set to
+  the suggested value for the 20 wave-7 species and for the chameleon (46.8 % → 0.79) and the totem (56.1 % → 1.17).
+  Biggest moves: mammoth 1.30 → 1.60 (67.4 %, 2nd behind the dragon), war rhino 1.20 → 1.36, giant crab 1.05 → 1.27,
+  living hive 0.85 → 1.07, dream sloth 0.90 → 1.11; reaper 1.20 → 0.77 (46.1 %), sacred scarab 0.85 → 0.60 (35.9 %,
+  among the weakest of the game). Lynx (42.5 %) and vulture (42.6 %) were too weak for a price fix alone: sturdier and
+  harder hitting (lynx strength / stamina / toughness / attack / defense +1 to +2, vulture strength / toughness /
+  attack / accuracy / defense +2 and courage +3, both basic attacks 13 → 15 power, moon eyes 75 % → every ally); their
+  measured again
+  (`--only lynx,vulture --mean 52`): vulture 42.6 → 49.9 % (price 0.92), lynx 42.5 → 46.3 % (price 0.77). Caveat: the sim equips the latest unlocked skill, not the signature
+  buff. Older species keep their prices (gaps noted: shade 1.17 for 41 %, treant 1.40 for 54 %, centaur 1.11 for 61.5 %,
+  vampire 1.17 for 62 %). `tests/ambitions.test.ts` no longer assumes a first win (a drawn starting squad lost all 21
+  matches of seed `amb`): `firstWin` must match whether the player won.

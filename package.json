@@ -23,6 +23,7 @@
     "sim:ai": "tsx src/sim/ai.ts",
     "sim:board": "tsx src/sim/board.ts",
     "sim:career": "tsx src/sim/career.ts",
+    "sim:climb": "tsx src/sim/climb.ts",
     "sim:facility": "tsx src/sim/facility.ts",
     "sim:levers": "tsx src/sim/levers.ts",
     "sim:talks": "tsx src/sim/talks.ts",

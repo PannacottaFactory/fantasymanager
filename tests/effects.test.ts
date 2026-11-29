@@ -9,11 +9,11 @@ import { simulateMatch } from '../src/engine/combat/simulate.ts';
 import { generateTeam } from '../src/engine/team/team.ts';
 import type { Combatant, MatchEvent, MatchSetup } from '../src/engine/combat/types.ts';
 
-function setup(seed: string | number, pool?: string[]): MatchSetup {
+function setup(seed: string | number, pool?: string[], pool2?: string[]): MatchSetup {
   const rng = new Rng(deriveSeed('fx-teams', seed));
   return {
     seed,
-    teams: [generateTeam(rng, { quality: 'professional', speciesPool: pool }), generateTeam(rng, { quality: 'professional' })],
+    teams: [generateTeam(rng, { quality: 'professional', speciesPool: pool }), generateTeam(rng, { quality: 'professional', speciesPool: pool2 })],
   };
 }
 
@@ -96,17 +96,20 @@ describe('curses and purification', () => {
 describe('new styles in real matches', () => {
   it('poison and frost teams play deterministic matches and the view follows the stacks', () => {
     for (const pool of [['giant-spider', 'giant-scorpion', 'myconid'], ['winter-wolf', 'frost-wraith', 'frost-giant'], ['hag', 'unicorn']]) {
-      const s = setup(`pool-${pool[0]}`, pool);
-      const a = simulateMatch(s);
-      const b = simulateMatch(s);
-      expect(JSON.stringify(a.events)).toBe(JSON.stringify(b.events));
-      let view = initialView(a.roster);
       let maxStack = 0;
-      for (const e of a.events as MatchEvent[]) {
-        view = applyEvent(view, e);
-        for (const cv of Object.values(view.creatures)) for (const n of Object.values(cv.stacks)) maxStack = Math.max(maxStack, n);
+      // A fixed opponent (new species added to the game must not change these matches), a few seeds.
+      for (let i = 0; i < 3; i++) {
+        const s = setup(`pool-${pool[0]}-${i}`, pool, ['orc', 'troll', 'elf', 'goblin', 'centaur', 'minotaur']);
+        const a = simulateMatch(s);
+        const b = simulateMatch(s);
+        expect(JSON.stringify(a.events)).toBe(JSON.stringify(b.events));
+        let view = initialView(a.roster);
+        for (const e of a.events as MatchEvent[]) {
+          view = applyEvent(view, e);
+          for (const cv of Object.values(view.creatures)) for (const n of Object.values(cv.stacks)) maxStack = Math.max(maxStack, n);
+        }
       }
-      if (pool[0] !== 'hag') expect(maxStack).toBeGreaterThan(1);
+      if (pool[0] !== 'hag') expect(maxStack, pool[0]).toBeGreaterThan(1);
     }
   });
 });

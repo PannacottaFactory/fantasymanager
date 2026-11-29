@@ -1,7 +1,7 @@
 import { CrestEditor, CrestShield } from '../../components/TeamCrest.tsx';
 import { defaultCrest } from '../../../engine/team/crest.ts';
 import type { TeamCrest } from '../../../data/crest.ts';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DIFFICULTY_IDS, type DifficultyId } from '../../../data/config/identity.ts';
 import { Rng } from '../../../core/rng.ts';
 import { generateTeamName } from '../../../engine/creature/names.ts';
@@ -14,7 +14,8 @@ import { divName } from '../../competitions.ts';
 import { useT } from '../../i18n/index.ts';
 import { useGame } from '../../store/gameStore.ts';
 import { useTutorial } from '../../tutorial/tutorial.ts';
-import { SLOTS, type SlotId, type SlotMeta } from '../../store/saves.ts';
+import { importGame, rawSave, SLOTS, type SlotId, type SlotMeta } from '../../store/saves.ts';
+import { downloadJson, fileName, gameFromFile, saveFile } from '../../support/diagnostics.ts';
 import type { Translator } from '../../i18n/index.ts';
 import { playTime } from '../../store/playClock.ts';
 
@@ -82,6 +83,18 @@ function SlotCard({ n, slot, meta, playing, onNew }: { n: number; slot: SlotId; 
         <button className="btn primary" onClick={() => (playing ? setScreen('dashboard') : void loadSlot(slot))}>
           {playing ? t('start.resume') : t('start.load')} ▶
         </button>
+        {!meta.ironman && (
+          <button
+            className="btn small ghost slot-export"
+            title={t('save.export')}
+            aria-label={t('save.export')}
+            onClick={() =>
+              void rawSave(slot).then((game) => game && downloadJson(fileName('save', meta.teamName, game), saveFile(game)))
+            }
+          >
+            <UiIcon name="save-arrow" size="1.1em" />
+          </button>
+        )}
         <button
           className="btn small ghost slot-del"
           title={t('start.delete')}
@@ -130,6 +143,21 @@ export function StartScreen({ onCancel, onCreated }: { onCancel?: () => void; on
   const [ironman, setIronman] = useState(false);
   const [more, setMore] = useState(false);
   const [crest, setCrest] = useState<TeamCrest>(() => defaultCrest(randomSeed(), true));
+  // Importing a save file: always into a free slot (a game is never overwritten by an import).
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const importFile = async (file: File) => {
+    if (!firstFree) return setNotice(t('save.import.full'));
+    let raw: unknown;
+    try {
+      raw = gameFromFile(JSON.parse(await file.text()));
+    } catch {
+      raw = null;
+    }
+    const ok = !!raw && (await importGame(raw, firstFree));
+    setNotice(ok ? t('save.import.done', { n: SLOTS.indexOf(firstFree) + 1 }) : t('save.import.bad'));
+    if (ok) await refreshSlots();
+  };
 
   const start = () => {
     const taken = slots?.[into];
@@ -314,6 +342,25 @@ export function StartScreen({ onCancel, onCreated }: { onCancel?: () => void; on
           <button className="link" onClick={() => setScreen('encyclopedia')}>
             {t('nav.encyclopedia')}
           </button>
+          <button className="link" onClick={() => (firstFree ? fileInput.current?.click() : setNotice(t('save.import.full')))}>
+            <UiIcon name="save-arrow" size="1em" /> {t('save.import')}
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void importFile(f);
+            }}
+          />
+        </p>
+      )}
+      {notice && (
+        <p className="start-notice muted" role="status">
+          {notice}
         </p>
       )}
       <p className="start-pitch">{t('start.pitch')}</p>

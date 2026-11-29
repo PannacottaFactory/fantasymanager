@@ -50,7 +50,8 @@ add a new bullet for a new one.
   `mix-blend-mode: color`), each with square corners (`--r-*` = 0) and hard offset shadows; overlays are `body::before/after`
   fixed with no pointer events (never a `filter` on an ancestor). Brightness is balanced per theme (`--scan`, `--lift`, `--vignette`, `--lcd-tint`;
   parchment gets lighter lines and no lift): every filter stays within ±4 % of the bare screen's mean brightness (measured). A separate font `:root[data-retro-font]` = off / titles
-  (Silkscreen headings only, most readable) / terminal (VT323, `font-size-adjust`) / pixel (Pixelify Sans). The sidebar is
+  (Silkscreen headings only, most readable) / terminal (VT323, `font-size-adjust`) / pixel (Pixelify Sans). It shares one
+  « Font » picker with the reading fonts below (6 choices, exclusive: picking one resets the other setting). The sidebar is
   `max(188px, 12.6rem)` wide and its labels ellipsize so badges stay inside with large text.
 - **Accessibility** (⚙ settings, per viewer): colour blindness `:root[data-cvd]` = off / redgreen (protan / deutan: blue against
   orange) / blueyellow (tritan: teal against red) overrides only the meaningful tokens (`--good/--bad/--warn`, `--hp*`, `--a1..5`,
@@ -62,7 +63,7 @@ add a new bullet for a new one.
   write `de {x}` / `à {x}` / `que {x}` before a creature (elision), use `{aE}/{tE}/{oE}` for gender agreement;
   `tests/i18n.test.ts` checks this on real matches. Inbox messages are stored as data and worded by the UI.
 - **Team talks** (`TeamOrders.talk`, `cfg.combat.orders.talks`, `engine/combat/talks.ts`): before the match and at each break each manager gives one talk to the creatures on the field: rally (morale climbs a share of the way to a target, once), second wind (a share of the missing stamina back, once), focus (+to hit), close ranks (front-line armour vs melee + interceptions), keep moving (ranged / spell hit −), all or nothing (+damage, +stamina costs). Given in `Combat.giveTalk` (constructor after `matchStart`, and `resume()` after every break) → `teamTalk` event (with the morale / stamina it set: view, commentator `teamTalk.<talk>`, marks rally / rest). A talk-only change is recorded in `decisions` but emits no `ordersChanged`. `readTalk(situation)` = the assistant (tired → second wind, shaken → rally, behind in the last period → all or nothing, then the foe's melee share: ≤ 0.4 keep moving, ≥ 0.7 close ranks, else focus); `managerTalk(style, …)` by `AiManagerStyle.talker` (readers and tacticians read, cautious / aggressive / gambler / steady have habits); AI pre-match talk in `applyIdentity`, at breaks in `aiBreakDecision`. The player's `orders.talk` undefined = « Au choix de l'assistant » (`withAssistantTalk` in `fixtureSetup`). UI `components/TeamTalk.tsx` (`TalkPicker`: pre-match panel `data-tip="talk"`, break panel), icons `talk-*`, Encyclopedia rule `talks`, analysis « discours » per break. Focus +3 % to hit (was 1.8 %: too weak to feel), all or nothing stamina costs +10 % (was +20 %: a trap, −4 everywhere). Measured (`sim:talks`, 600 paired, vs a reading opponent): reading +3.5 to +9.5 points, random +1.5 to +7.7, focus a solid all-rounder (+2.5 to +5.7) but second wind still best when tired and ranks vs brutes, all or nothing +0.5 to +4.8 (focus at +5 % was best everywhere, +6 to +11: rejected). **Team risk taking was removed** (it duplicated the approach: low always beat high, and no setting made it situational).
-- **Break panel substitutions** (`ui/screens/arena/BreakPanel.tsx`, `SubstitutionDecision { outId, inId, role?, line?, stance? }`): a substitute comes on with a role, a line and an individual order (stance) of the manager's choosing (absent = its bench role, the replaced creature's line, its team-sheet stance), all replayed from `decisions`. In the table, « Remplacer » + who comes on; the order column of a replaced creature becomes the incoming creature's order (bordered in the home colour). « Vos remplaçants » cards are short so the bench sits side by side without scrolling: name, species · level, role (off-role tag), one line of facts (max HP, morale, fatigue; stamina bar only if not full), element match-ups as the crests of the foes still standing (▲ strong against / ▼ vulnerable to, names on hover), abilities, then « Entre à la place de » and, once chosen, role / line / order on a three-column grid.
+- **Break panel substitutions** (`ui/screens/arena/BreakPanel.tsx`, `SubstitutionDecision { outId, inId, role?, line?, stance? }`): a substitute comes on with a role, a line and an individual order (stance) of the manager's choosing (absent = its bench role, the replaced creature's line, its team-sheet stance), all replayed from `decisions`. The break window is wide (up to 1640 px) and held at the top. Choosing a swap moves nothing: the « Remplacement » column keeps a substitute's room from the start (its content is positioned, so it never resizes the table) and the leaving creature's cells stay as they are, faded (its order select disabled). The substitute appears at the end of the row with its basics (crest, name picker, short role + off-role tag, health, stamina, morale, its order bordered in the home colour, ✕ to cancel), so that column reads as the team after the break; its card in « Vos remplaçants » opens with « entre · Remplace [crest] name ». The pre-match talk panel sits under the « Jouer le match en direct » row. « Vos remplaçants » cards are short so the bench sits side by side without scrolling: name, species · level, role (off-role tag), one line of facts (max HP, morale, fatigue; stamina bar only if not full), element match-ups as the crests of the foes still standing (▲ strong against / ▼ vulnerable to, names on hover), abilities, then « Entre à la place de » and, once chosen, role / line / order on a three-column grid.
 - **Ability balance pass** (Nov 2026, `npm run sim:abilities`: per ability, uses by the AI and win rate added — same
   matches with / without it; `--only`, `--part i/n` for parallel runs, `--set`; at 1000 matches the noise is ±2 points,
   confirm a suspect at 3000). Rule: no useless ability (never used, or costs matches). AI fixes in `ai.ts` /
@@ -192,6 +193,17 @@ add a new bullet for a new one.
   `Bracket` = rounds as columns of `BracketTie` cards). Honours tab: KPI strip, three shelves (league titles bronze →
   platinum, cups, tournaments) of `TrophyStand` plinths lit when won with the seasons, seasons table (league in its metal,
   promoted / relegated chip, W–L, board objective, trophies).
+- **League chronicle** (`engine/league/chronicle.ts`, `GameState.chronicle`, absent in old saves = no memory yet): the final
+  tables of every finished season (`rememberSeason` at the end of the league, `club.news.chronicle`) and storylines read
+  from them, stored as news items: champion `inARow` (dynasty) / `since` (title after ≥ 4 seasons) / `first` (with ≥ 4
+  seasons remembered), `pointsRecord`, `rise` (promoted twice or more in a row), `fall` (`holder` relegated the season
+  after a title, `double` second relegation in a row), weekly `holderStruggles` (D1 holder in the relegation places from
+  week 6), `newcomerLeads` (a promoted stable takes the lead, replaces `leader`), `titleRace` (top two ≤ 3 pts apart,
+  3 weeks left). Told once a season via `chronicle.told`. No RNG draw. News keep 200.
+- **News screen**: tabs « Cette semaine » = the gazette (`Gazette` in `NewsScreen.tsx`: one issue per week from the news
+  of that week, ‹ › through past issues, a quiet issue when the week made no news, « fin de saison » issue; the lead is
+  the heaviest story (`WEIGHT`, +14 when it names the player's stable, higher divisions first) with `gaz.<variant>.head
+  / body`, the rest as briefs) and « Brèves » (the full feed). Brief and gazette share one `wording()` per kind.
 - **Staff screen** (`StaffScreen.tsx`): KPI strip, a card per program in its colour (`--dom`: physical / combat / mental):
   emblem, coach, stars, match XP ×, +2 chance, the creatures on the program (crests open their sheets), wage, dismiss — or
   « Trouver un entraîneur » filtering the candidates; candidates one line each (domain filter, XP ×, +2 %, gain over the
@@ -428,6 +440,23 @@ add a new bullet for a new one.
   `lineTargets`), fury (`EffectMods.fury`, scales with missing health), sacrifice (`AbilityDef.hpCost`, never below
   1 HP, `sacrifice` event); terror reuses fear / terrified / flight. Validate with `sim:archetypes` (pure styles
   ≈ 35–45 % vs mixed teams, strong/weak match-ups between styles) and price species with `sim:species`.
+- **Wave 7 mechanics** (20 species, see `docs/history.md`): grasp / toss move a foe between lines (`AbilityDef.pull` /
+  `push`, never huge or burrowed ones), shelter (`EffectDef.shelter`, a guardian takes part of the blows on an ally),
+  death burst (`deathBurst` + `burstEffect`, living hive), limited charges (`AbilityDef.charges`, `×n` on the live
+  chip), momentum (`AbilityDef.momentum`, blows in a row on one target), tempo (`AbilityDef.cooldownShift`, enemy skills
+  delayed / ally skills hastened), blood scent (`killRush`, one more action after a KO), necrosis (heals hurt), strings
+  (`link`, damage echoes between strung foes), storm drinker (`absorb`, air heals the jelly), seals (`ward`, block the
+  next harmful effect). Passed-on damage uses one `splash` event (`shelter` / `echo` / `burst`), counted as the
+  « special » damage source in the match analysis. Every one has Encyclopedia lines, commentary, a live mark and an
+  action-log row.
+- **Wave 8: creatures that sharpen their allies' blows** (4 species, no new mechanic): two buff effects,
+  `keen-sighted` (Keen Sight / Œil affûté, +15 % to hit) and `killer-instinct` (Killer Instinct / Instinct de tueur,
+  +25 % critical chance), 4 turns (3 rounds). Lynx (`lend-sight` on one ally, `moon-eyes` on all at 75 %), chameleon
+  (`call-the-openings` on all, plus a pulling tongue and a jinx), vulture (`circling-omen` on all, plus an execute and a
+  fear), totem (`hunters-spirit` on one ally, plus a shield for an ally, a fearsome wail and a bonfire on the front
+  line). Elements chosen to fill the rarest ones (fire, light, water). The signature buff is the 4th skill (level 6),
+  like the orc's war cry. The AI gives a single-ally boost to hit, crit or damage to the ally who hits hardest. Marks
+  `aim` / `keen`, auras of the same names.
 - **AI identities & difficulty** (`data/config/identity.ts`, `engine/team/identity.ts`): each AI stable has
   `Team.identity = { style, manager }` (17 styles, 5 temperaments: cautious, aggressive, tactician, gambler, steady),
   drawn so styles are varied. The style sets the squad share (`favoured` in `generateTeam`), signings bias, target
@@ -438,17 +467,19 @@ add a new bullet for a new one.
   player's starting money, board losses. The opponent's temperament is shown before the match; styles never are.
 - **Saves**: `GameState.version` 5; `loadGame` runs `migrateGame` (v1 → economy, v2 → staff, plans, youth, v3 → divisions,
   v4 → identities + normal difficulty).
+- **Support tools for testers** (`ui/support/`): build identity `BUILD` / `BUILD_LABEL` (package version + commit + date,
+  Vite `define` in `vite.config.ts`) shown at the foot of the settings menu and in the error panel. `installErrorLog()`
+  (main.tsx) keeps the last 60 errors (uncaught, rejected promises, `console.error` / `warn`). **Report a problem**
+  (settings menu foot, error panel) downloads `fantasy-manager_report_*.json` = build, screen, slot, viewport, `fm.*`
+  settings, errors and the whole `GameState` (seed + decisions replay the bug). **Test-build notice** (`TestBuildNotice`
+  in `App.tsx`, top bar before the settings): a « Ceci est une version test, merci pour vos retours ! » chip + **Signaler un bug**, which downloads the
+  same report then opens a prefilled `mailto:` (English text whatever the language) to `BUG_REPORT_EMAIL` (`reportBugByMail`; a mailto cannot attach a
+  file, the body asks the player to attach it). **Export / import**: a slot card's
+  save-arrow button downloads `{ kind: 'fantasy-manager-save', build, game }` (hidden for Ironman games, so they stay
+  without a way back); « Importer une sauvegarde » on the start screen reads a save, a report or a bare GameState,
+  runs `migrateGame` and writes it into the first free slot only (never overwrites; full slots ⇒ a notice).
 
 
-- **Wave 7 mechanics** (20 species, see `docs/history.md`): grasp / toss move a foe between lines (`AbilityDef.pull` /
-  `push`, never huge or burrowed ones), shelter (`EffectDef.shelter`, a guardian takes part of the blows on an ally),
-  death burst (`deathBurst` + `burstEffect`, living hive), limited charges (`AbilityDef.charges`, `×n` on the live
-  chip), momentum (`AbilityDef.momentum`, blows in a row on one target), tempo (`AbilityDef.cooldownShift`, enemy skills
-  delayed / ally skills hastened), blood scent (`killRush`, one more action after a KO), necrosis (heals hurt), strings
-  (`link`, damage echoes between strung foes), storm drinker (`absorb`, air heals the jelly), seals (`ward`, block the
-  next harmful effect). Passed-on damage uses one `splash` event (`shelter` / `echo` / `burst`), counted as the
-  « special » damage source in the match analysis. Every one has Encyclopedia lines, commentary, a live mark and an
-  action-log row.
 ## Arena rules (current)
 5 starters + 3 bench, 2 abstract lines (front/back). Max 20 rounds; breaks after rounds 5/10/15 with up to
 3 substitutions. A team with nobody standing loses by KO; otherwise judges' score = % of opposing health removed, net of healing,

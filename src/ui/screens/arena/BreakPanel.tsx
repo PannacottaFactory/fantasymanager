@@ -113,6 +113,7 @@ export function BreakPanel({ combat, onResume }: Props) {
       onClose={resume}
       locked
       wide
+      className="break-dialog"
       actions={
         <>
           <button className="btn small peek-btn" onClick={() => setPeek(true)} title={t('break.peek.title')}>
@@ -176,7 +177,7 @@ export function BreakPanel({ combat, onResume }: Props) {
                 const down = c.state !== 'active';
                 const sub = subs.find((s) => s.outId === c.id);
                 return (
-                  <tr key={c.id} className={`${down ? 'dim' : ''} ${c.state === 'ko' ? 'ko-row' : ''}`}>
+                  <tr key={c.id} className={`${down ? 'dim' : ''} ${c.state === 'ko' ? 'ko-row' : ''} ${sub ? 'swap-row' : ''}`}>
                     <td>
                       <span className="row" style={{ gap: 6 }}>
                         <Crest speciesId={c.speciesId} name={c.name} /> {c.name} {down && <span className="tag">{stateTag(c.state)}</span>}
@@ -185,35 +186,35 @@ export function BreakPanel({ combat, onResume }: Props) {
                     <td>
                       <RoleLabel role={c.role} />
                     </td>
-                    <td style={{ width: 120 }}>
+                    <td style={{ width: 100 }}>
                       <Bar value={c.hp} max={c.maxHp} color={hpColor(hpFraction(c))} title={`${Math.round(c.hp)}/${c.maxHp}`} />
                     </td>
-                    <td style={{ width: 100 }}>
+                    <td style={{ width: 84 }}>
                       <Bar value={c.stamina} max={c.maxStamina} color="var(--stamina)" title={`${Math.round(staminaFraction(c) * 100)} %`} />
                     </td>
                     <td style={{ color: down ? undefined : moraleColor(c.morale) }}>{down ? '—' : t(moraleKey(c.morale))}</td>
                     <td>
-                      {sub ? (
-                        <StanceSelect className="incoming" title={t('break.subStance.title')} value={sub.stance ?? combat.get(sub.inId).stance} onChange={(stance) => patchSub(c.id, { stance })} />
-                      ) : (
-                        !down && <StanceSelect value={stances[c.id] ?? c.stance} onChange={(st) => setStances({ ...stances, [c.id]: st })} />
-                      )}
+                      {!down && <StanceSelect disabled={!!sub} value={stances[c.id] ?? c.stance} onChange={(st) => setStances({ ...stances, [c.id]: st })} />}
                     </td>
                     <td className="sub-td">
                       <span className="sub-cell">
-                        <button className={`btn small ${sub ? 'active' : ''}`} disabled={!sub && (subs.length >= subsLeft || bench.length <= subs.length)} onClick={() => toggleOut(c.id)}>
-                          {sub ? t('break.replacing') : t('break.replace')}
-                        </button>
-                        {sub && (
-                          <select className="compact" title={t('break.subIn.title')} value={sub.inId} onChange={(e) => setIn(c.id, e.target.value)}>
-                            {bench
-                              .filter((b) => b.id === sub.inId || !inIds.has(b.id))
-                              .map((b) => (
-                                <option key={b.id} value={b.id}>
-                                  → {b.name}
-                                </option>
-                              ))}
-                          </select>
+                        {sub ? (
+                          <>
+                            <IncomingLine
+                              c={combat.get(sub.inId)}
+                              sub={sub}
+                              choices={bench.filter((b) => b.id === sub.inId || !inIds.has(b.id))}
+                              onIn={(inId) => setIn(c.id, inId)}
+                              onStance={(stance) => patchSub(c.id, { stance })}
+                            />
+                            <button className="btn small sub-cancel" onClick={() => toggleOut(c.id)} title={t('break.cancelSub.title')} aria-label={t('break.cancelSub')}>
+                              ✕
+                            </button>
+                          </>
+                        ) : (
+                          <button className="btn small" disabled={subs.length >= subsLeft || bench.length <= subs.length} onClick={() => toggleOut(c.id)}>
+                            {t('break.replace')}
+                          </button>
                         )}
                       </span>
                     </td>
@@ -258,6 +259,59 @@ export function BreakPanel({ combat, onResume }: Props) {
   );
 }
 
+/**
+ * The substitute on the line of the creature it replaces, with the same basics (crest, role, health, stamina, morale,
+ * order): read left to right, the row is the swap; read top to bottom, the column is the team after the break.
+ */
+function IncomingLine({
+  c,
+  sub,
+  choices,
+  onIn,
+  onStance,
+}: {
+  c: Combatant;
+  sub: SubstitutionDecision;
+  choices: Combatant[];
+  onIn: (inId: string) => void;
+  onStance: (s: Stance) => void;
+}) {
+  const { t } = useT();
+  const role = sub.role ?? c.role;
+  const natural = SPECIES[c.speciesId]?.roles ?? [];
+  return (
+    <span className="sub-in-line">
+      <span className="swap-arrow" aria-label={t('break.replacedBy')}>→</span>
+      <Crest speciesId={c.speciesId} name={c.name} />
+      <select className="compact sub-in-name" title={t('break.subIn.title')} value={sub.inId} onChange={(e) => onIn(e.target.value)}>
+        {choices.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name}
+          </option>
+        ))}
+      </select>
+      <span className="sub-in-role">
+        <RoleLabel role={role} short />
+        {!natural.includes(role) && (
+          <span className="tag bad" title={t('break.offRole.title')}>
+            {t('break.offRole')}
+          </span>
+        )}
+      </span>
+      <span className="sub-in-bar" title={`${t('col.health')} ${Math.round(c.hp)}/${c.maxHp}`}>
+        <Bar value={c.hp} max={c.maxHp} color={hpColor(hpFraction(c))} />
+      </span>
+      <span className="sub-in-bar" title={`${t('col.stamina')} ${Math.round(staminaFraction(c) * 100)} %`}>
+        <Bar value={c.stamina} max={c.maxStamina} color="var(--stamina)" />
+      </span>
+      <span className="sub-in-morale" style={{ color: moraleColor(c.morale) }}>
+        {t(moraleKey(c.morale))}
+      </span>
+      <StanceSelect className="incoming" title={t('break.subStance.title')} value={sub.stance ?? c.stance} onChange={onStance} />
+    </span>
+  );
+}
+
 /** The approach cycle as a reminder: the opponent's approach stays hidden, you have to guess it. */
 function AscendancyHint() {
   const { t } = useT();
@@ -268,10 +322,10 @@ function AscendancyHint() {
   );
 }
 
-function StanceSelect({ value, onChange, className, title }: { value: Stance; onChange: (s: Stance) => void; className?: string; title?: string }) {
+function StanceSelect({ value, onChange, className, title, disabled }: { value: Stance; onChange: (s: Stance) => void; className?: string; title?: string; disabled?: boolean }) {
   const { t } = useT();
   return (
-    <select className={`compact ${className ?? ''}`} title={title} value={value} onChange={(e) => onChange(e.target.value as Stance)}>
+    <select className={`compact ${className ?? ''}`} title={title} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as Stance)}>
       <option value="normal">{t('stance.normal')}</option>
       <option value="conserve">{t('stance.conserve')}</option>
       <option value="allOut">{t('stance.allOut')}</option>
@@ -312,8 +366,14 @@ function BenchCard({
   const role = sub?.role ?? c.role;
   const natural = SPECIES[c.speciesId]?.roles ?? [];
   const tired = c.stamina < c.maxStamina * 0.99;
+  const subOut = sub ? (options.find((o) => o.id === sub.outId) ?? null) : null;
   return (
     <div className={`bench-card ${sub ? 'chosen' : ''}`}>
+      {subOut && (
+        <div className="bc-swap">
+          <span className="tag good">{t('break.comesOn')}</span> {t('break.replacesShort')} <Crest speciesId={subOut.speciesId} name={subOut.name} size={18} /> <b className="ellipsis">{subOut.name}</b>
+        </div>
+      )}
       <div className="bc-head">
         <Crest speciesId={c.speciesId} name={c.name} size={30} />
         <div className="bc-id">

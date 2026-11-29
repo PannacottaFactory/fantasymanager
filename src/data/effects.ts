@@ -380,4 +380,15 @@ export const EFFECTS: Record<string, EffectDef> = {
     mods: { physicalTaken: 0.55, initiativeMult: 0.8 },
     description: 'Curled into an armoured ball: 45 % less damage from melee and ranged attacks, but acts later.',
   },
+  // ——— Wave 8: buffs that sharpen the allies' blows ———
+  /** Lynx, chameleon. */
+  'keen-sighted': {
+    id: 'keen-sighted', name: 'Keen Sight', kind: 'mods', beneficial: true, defaultDuration: 4,
+    mods: { hitBonus: 0.15 }, description: 'Sees every opening: much better aim (+15 % to hit).',
+  },
+  /** Vulture, totem. */
+  'killer-instinct': {
+    id: 'killer-instinct', name: 'Killer Instinct', kind: 'mods', beneficial: true, defaultDuration: 4,
+    mods: { critBonus: 0.25 }, description: 'Knows where the foe will break: lands critical hits far more often (+25 %).',
+  },
 };

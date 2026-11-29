@@ -46,6 +46,8 @@ import { TrainingScreen } from './screens/game/TrainingScreen.tsx';
 import { useGame } from './store/gameStore.ts';
 import { NavBar, SideNav } from './components/NavBar.tsx';
 import { SettingsMenu } from './components/SettingsMenu.tsx';
+import { UiIcon } from './icons/Icon.tsx';
+import { reportBugByMail } from './support/diagnostics.ts';
 import { DevTools } from './dev/DevTools.tsx';
 import { HelpScreen } from './screens/HelpScreen.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
@@ -91,6 +93,25 @@ function BalanceChip({ balance, worldSeed }: { balance: number; worldSeed: strin
         </span>
       )}
     </button>
+  );
+}
+
+/** Test-build notice and bug-report button (top bar): downloads the report and opens a prefilled e-mail. */
+function TestBuildNotice() {
+  const { t } = useT();
+  return (
+    <div className="test-notice">
+      <span className="chip mixed" title={t('test.notice.hint')}>
+        {t('test.notice')}
+      </span>
+      <button
+        className="btn small"
+        title={t('test.bug.hint')}
+        onClick={reportBugByMail}
+      >
+        <UiIcon name="bug-report" size="1.1em" /> {t('test.bug')}
+      </button>
+    </div>
   );
 }
 
@@ -290,6 +311,7 @@ export function App() {
         {side && <span className="spacer" />}
         {!launch && <ContinueButton />}
         {import.meta.env.DEV && <DevTools />}
+        <TestBuildNotice />
         <SettingsMenu />
         <button className={`btn small ghost help-btn ${screen === 'help' ? 'active' : ''}`} data-tip="help-btn" title={t('help.btn')} aria-label={t('help.btn')} onClick={() => setScreen('help')}>
           ?

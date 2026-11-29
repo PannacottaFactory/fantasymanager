@@ -486,8 +486,8 @@ export function chooseAction(ctx: AiContext, actor: Combatant, opts: ChooseOptio
           const exposure = t.line === 'front' ? 1 : 0.5;
           let score = (0.25 + (1 - hpFraction(t)) * 0.6) * exposure;
           if (def?.shelter) score = (0.3 + (1 - hpFraction(t)) * 0.8) * (t.role === 'caster' || t.role === 'support' ? 1.1 : 0.8) * (hpFraction(actor) > 0.4 ? 1 : 0.3);
-          // A fury or a boost to hit harder goes to the ally who hits hardest.
-          if ((def?.mods?.damageMult ?? 1) > 1) score = 0.25 + 0.3 * ROLES[t.role].ai.damage;
+          // A fury or a boost to hit harder (or truer, or on the vital spots) goes to the ally who hits hardest.
+          if ((def?.mods?.damageMult ?? 1) > 1 || (def?.mods?.hitBonus ?? 0) > 0 || (def?.mods?.critBonus ?? 0) > 0) score = 0.25 + 0.3 * ROLES[t.role].ai.damage;
           // A vow that keeps an ally standing is for one at death's door.
           if (def?.undying) score = 1 - hpFraction(t) > 0.55 ? (0.2 + 1.5 * (1 - hpFraction(t))) * exposure : 0.03;
           if (def?.mods?.spellReflect) score *= casters ? 0.6 + 0.3 * casters : 0.1;

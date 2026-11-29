@@ -1,6 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { makeTranslator } from '../i18n/index.ts';
 import { useSettings } from '../i18n/index.ts';
+import { BUILD_LABEL } from '../support/buildInfo.ts';
+import { downloadBugReport } from '../support/diagnostics.ts';
 
 interface Props {
   children: ReactNode;
@@ -19,6 +21,7 @@ export class ErrorBoundary extends Component<Props, { error: Error | null }> {
     return { error };
   }
 
+  // Recorded in the error log (support/diagnostics.ts) through console.error.
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('UI error', error, info.componentStack);
   }
@@ -36,13 +39,16 @@ export class ErrorBoundary extends Component<Props, { error: Error | null }> {
       <section className="panel error-panel" role="alert">
         <h3>{t('err.ui.title')}</h3>
         <p className="muted">{t('err.ui.body')}</p>
-        <pre className="mono">{error.message}</pre>
+        <pre className="mono">{`${error.message}\n${BUILD_LABEL}`}</pre>
         <div className="row" style={{ gap: 8 }}>
           <button className="btn" onClick={this.reset}>
             {t('common.close')}
           </button>
           <button className="btn" onClick={() => window.location.reload()}>
             {t('err.ui.reload')}
+          </button>
+          <button className="btn" title={t('report.hint')} onClick={downloadBugReport}>
+            {t('err.ui.report')}
           </button>
         </div>
       </section>

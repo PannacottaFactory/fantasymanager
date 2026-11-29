@@ -279,14 +279,25 @@ export function CreatureModal({ creature, onClose, showHidden = true, skills, sh
             )}
           </div>
           <SkillPanel creature={creature} chosen={skills} showEquipped={showEq} onEquip={onEquip} knowsLevel={knowledge >= 100} showCount={false} />
-          {sp.passives?.map((p) => (
-            <div key={p} className="passive-line">
-              <b>{effectText(p, lang).name}</b>{' '}
-              <span className="muted">
-                {t('cr.passive')} {effectText(p, lang).description}
-              </span>
+          {sp.passives?.length ? (
+            <div className="passive-box">
+              <div className="passive-kicker">{t('cr.passive')}</div>
+              {sp.passives.map((p) => (
+                <div key={p} className="passive-line">
+                  <span className="passive-icon">
+                    <UiIcon name="pentacle" size="1.4em" />
+                  </span>
+                  <div className="passive-body">
+                    <div className="passive-head">
+                      <b>{effectText(p, lang).name}</b>
+                      <span className="passive-on">{t('cr.passiveOn')}</span>
+                    </div>
+                    <div className="passive-desc">{effectText(p, lang).description}</div>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          ) : null}
           {!footer && aside}
         </div>
         {/* With management, the record goes under it: the skills column keeps its room for the six skills. */}

@@ -122,7 +122,8 @@ export const CLUB_CONFIG = {
     startRivals: 1,
   },
   news: {
-    keep: 80,
+    /** News kept (the gazette reads past weeks from them). */
+    keep: 200,
     /** A win against a team this many places higher (or a lower division in the cup) is an upset. */
     upsetPlaces: 5,
     /** KO wins this early make headlines. */
@@ -132,6 +133,20 @@ export const CLUB_CONFIG = {
     bigFee: 30000,
     /** Injuries of at least this many weeks to the most valuable creatures. */
     starInjuryWeeks: 3,
+    /** League chronicle: storylines read from the finished seasons. */
+    chronicle: {
+      /** Finished seasons remembered. */
+      keepSeasons: 40,
+      /** A title after this many seasons without one is a long-awaited title. */
+      droughtSeasons: 4,
+      /** Seasons remembered before a first title or a points record is called one. */
+      historyFor: 4,
+      /** The holder's struggles are news from this matchday on. */
+      holderFrom: 6,
+      /** Matchdays left when a close title race makes the news, and the widest gap that counts as close. */
+      raceLeft: 3,
+      raceGap: 3,
+    },
   },
 };
 

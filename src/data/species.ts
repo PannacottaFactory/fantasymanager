@@ -1599,7 +1599,7 @@ const list: SpeciesDef[] = [
     roles: ['tank', 'striker'],
     basic: ['beak-bite'], skills: ['grasping-tentacle', 'ink-jet', 'many-arms', 'squeeze', 'drag-under'],
     nameCulture: 'deep', traitWeights: { loner: 2, cunning: 1.5, stubborn: 1.5, 'pack-leader': 0.4 },
-    upkeep: 55, rarity: 3, valueMult: 1.25,
+    upkeep: 55, rarity: 3, valueMult: 1.31,
   },
   {
     id: 'mammoth', name: 'Mammoth', plural: 'Mammoths', size: 'huge', elements: ['water', 'earth'],
@@ -1615,7 +1615,7 @@ const list: SpeciesDef[] = [
     roles: ['tank', 'striker'],
     basic: ['mammoth-stomp'], skills: ['tusk-toss', 'trumpet-blast', 'woolly-hide', 'stampede', 'glacial-charge'],
     nameCulture: 'giant', traitWeights: { stoic: 2, 'pack-leader': 1.5, 'iron-hide': 1.5, lazy: 1.3, showboat: 0.5 },
-    upkeep: 60, rarity: 3, valueMult: 1.3,
+    upkeep: 60, rarity: 3, valueMult: 1.6,
   },
   {
     id: 'abyssal-turtle', name: 'Abyssal Turtle', plural: 'Abyssal Turtles', size: 'large', elements: ['water', 'earth'],
@@ -1631,7 +1631,7 @@ const list: SpeciesDef[] = [
     roles: ['tank', 'support'],
     basic: ['shell-ram'], skills: ['shell-ward', 'snapping-jaws', 'withdraw', 'tidal-pulse', 'living-bulwark'],
     nameCulture: 'naga', traitWeights: { stoic: 2.5, professional: 1.5, lazy: 1.5, hothead: 0.3 },
-    upkeep: 45, rarity: 4, valueMult: 1.1,
+    upkeep: 45, rarity: 4, valueMult: 1.15,
   },
   {
     id: 'living-hive', name: 'Living Hive', plural: 'Living Hives', size: 'medium', elements: ['nature', 'air'],
@@ -1648,7 +1648,7 @@ const list: SpeciesDef[] = [
     basic: ['stinger-swarm'], skills: ['royal-jelly', 'angry-swarm', 'honey-trap', 'swarm-shield', 'buzzing-cloud'],
     passives: ['hive-burst'],
     nameCulture: 'vermin', traitWeights: { 'team-player': 3, professional: 1.5, loner: 0.2 },
-    upkeep: 25, rarity: 5, valueMult: 0.85,
+    upkeep: 25, rarity: 5, valueMult: 1.07,
   },
   {
     id: 'giant-porcupine', name: 'Giant Porcupine', plural: 'Giant Porcupines', size: 'medium', elements: ['nature', 'earth'],
@@ -1665,7 +1665,7 @@ const list: SpeciesDef[] = [
     basic: ['quill-jab'], skills: ['barbed-quill', 'bristle', 'quill-volley', 'curl-up', 'quill-storm'],
     passives: ['quill-coat'],
     nameCulture: 'wild', traitWeights: { loner: 2, stubborn: 1.5, coward: 1.3 },
-    upkeep: 22, rarity: 6, valueMult: 0.8,
+    upkeep: 22, rarity: 6, valueMult: 0.74,
   },
   {
     id: 'war-rhino', name: 'War Rhino', plural: 'War Rhinos', size: 'large', elements: ['earth'],
@@ -1681,7 +1681,7 @@ const list: SpeciesDef[] = [
     roles: ['striker', 'tank'],
     basic: ['horn-thrust'], skills: ['gore', 'rhino-charge', 'thick-hide', 'rhino-trample', 'unstoppable'],
     nameCulture: 'beast', traitWeights: { hothead: 2, stubborn: 2, berserker: 1.5, 'cool-headed': 0.4 },
-    upkeep: 45, rarity: 4, valueMult: 1.2,
+    upkeep: 45, rarity: 4, valueMult: 1.36,
   },
   {
     id: 'dream-sloth', name: 'Dream Sloth', plural: 'Dream Sloths', size: 'large', elements: ['nature', 'shadow'],
@@ -1698,7 +1698,7 @@ const list: SpeciesDef[] = [
     basic: ['dream-haze'], skills: ['dream-moss', 'lullaby', 'heavy-eyelids', 'yawn', 'torpor-wave'],
     passives: ['languid'],
     nameCulture: 'treant', traitWeights: { lazy: 3, stoic: 2, 'cool-headed': 1.5, hothead: 0.2 },
-    upkeep: 35, rarity: 4, valueMult: 0.9,
+    upkeep: 35, rarity: 4, valueMult: 1.11,
   },
   {
     id: 'sage-owl', name: 'Sage Owl', plural: 'Sage Owls', size: 'medium', elements: ['light', 'air'], flying: true,
@@ -1714,7 +1714,7 @@ const list: SpeciesDef[] = [
     roles: ['support', 'caster'],
     basic: ['piercing-stare'], skills: ['wise-counsel', 'moonlit-gaze', 'silent-wings', 'forewarning', 'midnight-lore'],
     nameCulture: 'elf', traitWeights: { 'cool-headed': 2, professional: 2, loner: 1.5, showboat: 0.4 },
-    upkeep: 35, rarity: 3, valueMult: 0.95,
+    upkeep: 35, rarity: 3, valueMult: 0.89,
   },
   {
     id: 'dune-shark', name: 'Dune Shark', plural: 'Dune Sharks', size: 'large', elements: ['earth', 'water'],
@@ -1731,7 +1731,7 @@ const list: SpeciesDef[] = [
     basic: ['sand-jaws'], skills: ['fin-slash', 'sand-dive', 'feeding-frenzy', 'thrash', 'breach'],
     passives: ['blood-scent'],
     nameCulture: 'deep', traitWeights: { berserker: 2, 'glory-hunter': 1.5, loner: 1.5, 'team-player': 0.4 },
-    upkeep: 45, rarity: 3, valueMult: 1.3,
+    upkeep: 45, rarity: 3, valueMult: 1.23,
   },
   {
     id: 'reaper', name: 'Reaper', plural: 'Reapers', size: 'medium', elements: ['shadow'],
@@ -1747,7 +1747,7 @@ const list: SpeciesDef[] = [
     roles: ['caster', 'striker'],
     basic: ['scythe-sweep'], skills: ['mark-of-rot', 'soul-reap', 'harvest', 'grim-toll', 'final-hour'],
     nameCulture: 'shade', traitWeights: { stoic: 2, loner: 2, fearless: 1.5, showboat: 0.3 },
-    upkeep: 45, rarity: 2, valueMult: 1.2,
+    upkeep: 45, rarity: 2, valueMult: 0.77,
   },
   {
     id: 'cursed-marionette', name: 'Cursed Marionette', plural: 'Cursed Marionettes', size: 'small', elements: ['shadow'],
@@ -1763,7 +1763,7 @@ const list: SpeciesDef[] = [
     roles: ['caster', 'skirmisher'],
     basic: ['string-lash'], skills: ['bind-strings', 'splinter-volley', 'jerk-the-strings', 'tangle', 'danse-macabre'],
     nameCulture: 'hag', traitWeights: { cunning: 2.5, showboat: 1.5, loner: 1.5, 'team-player': 0.4 },
-    upkeep: 20, rarity: 3, valueMult: 0.9,
+    upkeep: 20, rarity: 3, valueMult: 0.82,
   },
   {
     id: 'storm-jelly', name: 'Storm Jelly', plural: 'Storm Jellies', size: 'medium', elements: ['water', 'air'], flying: true,
@@ -1780,7 +1780,7 @@ const list: SpeciesDef[] = [
     basic: ['static-sting'], skills: ['glow-pulse', 'chain-shock', 'paralytic-sting', 'tendril-web', 'tempest-bloom'],
     passives: ['storm-drinker'],
     nameCulture: 'deep', traitWeights: { 'cool-headed': 2, lazy: 1.5, hothead: 0.5 },
-    upkeep: 28, rarity: 4, valueMult: 0.95,
+    upkeep: 28, rarity: 4, valueMult: 1.09,
   },
   {
     id: 'sacred-scarab', name: 'Sacred Scarab', plural: 'Sacred Scarabs', size: 'small', elements: ['light', 'earth'],
@@ -1796,7 +1796,7 @@ const list: SpeciesDef[] = [
     roles: ['support', 'tank'],
     basic: ['mandible-clip'], skills: ['sun-seal', 'solar-orb', 'rebirth-light', 'scarab-shell', 'dawn-procession'],
     nameCulture: 'lich', traitWeights: { professional: 2, 'team-player': 2, stoic: 1.5, showboat: 0.4 },
-    upkeep: 22, rarity: 4, valueMult: 0.85,
+    upkeep: 22, rarity: 4, valueMult: 0.6,
   },
   {
     id: 'smilodon', name: 'Smilodon', plural: 'Smilodons', size: 'large', elements: ['earth', 'water'],
@@ -1812,7 +1812,7 @@ const list: SpeciesDef[] = [
     roles: ['striker', 'skirmisher'],
     basic: ['saber-fangs'], skills: ['rending-fangs', 'ambush-pounce', 'stalk', 'throat-bite', 'killing-leap'],
     nameCulture: 'wild', traitWeights: { loner: 2, 'glory-hunter': 1.5, cunning: 1.5, coward: 0.4 },
-    upkeep: 45, rarity: 4, valueMult: 1.25,
+    upkeep: 45, rarity: 4, valueMult: 1.27,
   },
   {
     id: 'abyssal-angler', name: 'Abyssal Angler', plural: 'Abyssal Anglers', size: 'medium', elements: ['water', 'shadow'],
@@ -1828,7 +1828,7 @@ const list: SpeciesDef[] = [
     roles: ['skirmisher', 'caster'],
     basic: ['needle-teeth'], skills: ['abyssal-pressure', 'dark-water', 'lure-light', 'gulp', 'lantern-flash'],
     nameCulture: 'naga', traitWeights: { cunning: 2.5, loner: 1.5, 'team-player': 0.5 },
-    upkeep: 28, rarity: 5, valueMult: 0.95,
+    upkeep: 28, rarity: 5, valueMult: 0.85,
   },
   {
     id: 'cultist', name: 'Cultist', plural: 'Cultists', size: 'medium', elements: ['shadow', 'fire'],
@@ -1844,7 +1844,7 @@ const list: SpeciesDef[] = [
     roles: ['caster', 'support'],
     basic: ['ritual-flame'], skills: ['dark-pact', 'blood-rite', 'hex-of-ash', 'immolation', 'chant-of-ruin'],
     nameCulture: 'demon', traitWeights: { ambitious: 2, hothead: 1.5, fearless: 1.5, lazy: 0.4 },
-    upkeep: 25, rarity: 6, valueMult: 0.85,
+    upkeep: 25, rarity: 6, valueMult: 0.99,
   },
   {
     id: 'scarecrow', name: 'Scarecrow', plural: 'Scarecrows', size: 'medium', elements: ['nature', 'shadow'],
@@ -1860,7 +1860,7 @@ const list: SpeciesDef[] = [
     roles: ['tank', 'support'],
     basic: ['pitchfork'], skills: ['stand-watch', 'crow-flock', 'dread-gaze', 'murder-of-crows', 'field-of-fear'],
     nameCulture: 'shade', traitWeights: { stoic: 2, fearless: 2, loner: 1.5, coward: 0.2 },
-    upkeep: 18, rarity: 6, valueMult: 0.75,
+    upkeep: 18, rarity: 6, valueMult: 0.65,
   },
   {
     id: 'giant-flytrap', name: 'Giant Flytrap', plural: 'Giant Flytraps', size: 'large', elements: ['nature'],
@@ -1877,7 +1877,7 @@ const list: SpeciesDef[] = [
     basic: ['snapping-maw'], skills: ['digestive-spit', 'snap-shut', 'digest', 'sweet-nectar', 'vine-snare'],
     passives: ['rooted'],
     nameCulture: 'treant', traitWeights: { lazy: 2, stubborn: 2, 'iron-hide': 1.5, showboat: 0.3 },
-    upkeep: 30, rarity: 5, valueMult: 1,
+    upkeep: 30, rarity: 5, valueMult: 1.14,
   },
   {
     id: 'pangolin', name: 'Armoured Pangolin', plural: 'Armoured Pangolins', size: 'medium', elements: ['earth'],
@@ -1894,7 +1894,7 @@ const list: SpeciesDef[] = [
     basic: ['scale-claws'], skills: ['rolling-charge', 'roll-up', 'scale-shed', 'burrow-dash', 'razor-scales'],
     passives: ['overlapping-scales'],
     nameCulture: 'saurian', traitWeights: { coward: 1.5, stoic: 1.5, 'iron-hide': 2, hothead: 0.4 },
-    upkeep: 24, rarity: 6, valueMult: 0.85,
+    upkeep: 24, rarity: 6, valueMult: 0.82,
   },
   {
     id: 'giant-crab', name: 'Giant Crab', plural: 'Giant Crabs', size: 'large', elements: ['water', 'earth'],
@@ -1910,7 +1910,72 @@ const list: SpeciesDef[] = [
     roles: ['tank', 'striker'],
     basic: ['pincer-snap'], skills: ['crushing-pincer', 'claw-guard', 'vice-grip', 'sideways-scuttle', 'tide-shell'],
     nameCulture: 'deep', traitWeights: { stubborn: 2, hothead: 1.5, 'iron-hide': 1.5 },
-    upkeep: 35, rarity: 5, valueMult: 1.05,
+    upkeep: 35, rarity: 5, valueMult: 1.27,
+  },
+  // ——— Wave 8: creatures that sharpen their allies' blows ———
+  {
+    id: 'lynx', name: 'Lynx', plural: 'Lynxes', size: 'medium', elements: ['light', 'water'],
+    description: 'A pale lynx of the snows whose sight goes through walls, they say; it lends its eyes to its allies, and through them they miss far less.',
+    attributes: {
+      strength: [7, 15], stamina: [7, 16], speed: [9, 18], agility: [9, 18], toughness: [8, 16], recovery: [7, 16],
+      attack: [9, 18], accuracy: [9, 18], defense: [6, 14], magic: [7, 16], focus: [7, 16], technique: [7, 16],
+      courage: [8, 17], composure: [8, 17], aggression: [5, 14], tactics: [7, 16], discipline: [5, 14],
+      anticipation: [10, 19], determination: [5, 14], teamwork: [7, 16], leadership: [3, 12],
+    },
+    lifeCurve: { minAge: 3, peakStart: 6, peakEnd: 14, declineRate: 0.07, maxAge: 22 },
+    growth: { physical: 1, combat: 1, mental: 1.1 },
+    roles: ['skirmisher', 'support'],
+    basic: ['lynx-claws'], skills: ['pounce', 'spirit-gaze', 'stalk', 'lend-sight', 'moon-eyes'],
+    nameCulture: 'beast', traitWeights: { loner: 2, 'sharp-eyed': 2, 'cool-headed': 1.5, cunning: 1.5 },
+    upkeep: 28, rarity: 5, valueMult: 0.77,
+  },
+  {
+    id: 'chameleon', name: 'Chameleon', plural: 'Chameleons', size: 'small', elements: ['nature', 'fire'],
+    description: 'Its eyes turn every way at once: it sees each opening before anyone and calls them out to its allies, then fades into the sand.',
+    attributes: {
+      strength: [2, 9], stamina: [5, 14], speed: [5, 14], agility: [8, 17], toughness: [3, 10], recovery: [5, 14],
+      attack: [5, 13], accuracy: [10, 19], defense: [3, 11], magic: [5, 14], focus: [8, 17], technique: [7, 16],
+      courage: [3, 12], composure: [8, 17], aggression: [2, 10], tactics: [9, 18], discipline: [6, 15],
+      anticipation: [11, 20], determination: [4, 13], teamwork: [8, 17], leadership: [2, 10],
+    },
+    lifeCurve: { minAge: 2, peakStart: 4, peakEnd: 9, declineRate: 0.1, maxAge: 14 },
+    growth: { physical: 0.8, combat: 1, mental: 1.2 },
+    roles: ['support', 'skirmisher'],
+    basic: ['tongue-lash'], skills: ['sticky-tongue', 'quick-bite', 'colour-shift', 'call-the-openings', 'dazzling-hues'],
+    nameCulture: 'saurian', traitWeights: { coward: 2, cunning: 2, 'cool-headed': 1.5, hothead: 0.4 },
+    upkeep: 18, rarity: 6, valueMult: 0.79,
+  },
+  {
+    id: 'vulture', name: 'Vulture', plural: 'Vultures', size: 'medium', elements: ['air', 'fire'], flying: true,
+    description: 'It circles over the arena before the first blow: its shadow shows its allies where the foe will break, and their blows find the vital spots.',
+    attributes: {
+      strength: [7, 15], stamina: [8, 17], speed: [7, 15], agility: [6, 15], toughness: [7, 15], recovery: [7, 16],
+      attack: [8, 17], accuracy: [8, 16], defense: [5, 13], magic: [6, 14], focus: [6, 15], technique: [6, 15],
+      courage: [6, 15], composure: [9, 18], aggression: [4, 13], tactics: [8, 17], discipline: [5, 14],
+      anticipation: [9, 18], determination: [8, 17], teamwork: [6, 15], leadership: [3, 12],
+    },
+    lifeCurve: { minAge: 3, peakStart: 6, peakEnd: 25, declineRate: 0.05, maxAge: 40 },
+    growth: { physical: 0.9, combat: 1, mental: 1.1 },
+    roles: ['support', 'striker'],
+    basic: ['carrion-beak'], skills: ['rake', 'pick-the-bones', 'ill-omen', 'circling-omen', 'dive'],
+    nameCulture: 'beast', traitWeights: { coward: 1.5, stoic: 1.5, loner: 1.5, showboat: 0.4 },
+    upkeep: 26, rarity: 5, valueMult: 0.92,
+  },
+  {
+    id: 'totem', name: 'Totem', plural: 'Totems', size: 'large', elements: ['fire', 'light'],
+    description: 'A carved pole where the spirits of old hunters dwell: it hardly moves, but those who fight at its foot strike where it kills.',
+    attributes: {
+      strength: [7, 15], stamina: [10, 19], speed: [1, 6], agility: [1, 6], toughness: [11, 20], recovery: [4, 12],
+      attack: [4, 12], accuracy: [5, 13], defense: [8, 17], magic: [8, 17], focus: [9, 18], technique: [4, 12],
+      courage: [12, 20], composure: [11, 20], aggression: [3, 12], tactics: [7, 16], discipline: [10, 19],
+      anticipation: [6, 14], determination: [8, 17], teamwork: [9, 18], leadership: [7, 17],
+    },
+    lifeCurve: { minAge: 2, peakStart: 8, peakEnd: 60, declineRate: 0.03, maxAge: 90 },
+    growth: { physical: 0.8, combat: 0.9, mental: 1.2 },
+    roles: ['support', 'tank'],
+    basic: ['ancestral-flame'], skills: ['brace', 'ancestral-ward', 'spirit-wail', 'hunters-spirit', 'bonfire'],
+    nameCulture: 'golem', traitWeights: { stoic: 2, stubborn: 2, 'iron-hide': 1.5, guardian: 1.5, hothead: 0.3 },
+    upkeep: 30, rarity: 5, valueMult: 1.17,
   },
 
 ];

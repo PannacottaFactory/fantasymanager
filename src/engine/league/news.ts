@@ -2,11 +2,12 @@
 import { DEFAULT_CONFIG, type GameConfig } from '../../data/config/index.ts';
 import type { MatchResult } from '../combat/types.ts';
 import { creatureValue } from '../economy/value.ts';
+import { newcomerLead, weeklyStories } from './chronicle.ts';
 import { divisionFixtures } from './divisions.ts';
 import { computeStandings } from './standings.ts';
 import type { Fixture, GameState, NewsItem, StandingRow } from './types.ts';
 
-type NewsBody = NewsItem extends infer N ? (N extends NewsItem ? Omit<N, 'id' | 'season' | 'matchday'> : never) : never;
+export type NewsBody = NewsItem extends infer N ? (N extends NewsItem ? Omit<N, 'id' | 'season' | 'matchday'> : never) : never;
 
 export function addNews(state: GameState, body: NewsBody, cfg: GameConfig = DEFAULT_CONFIG) {
   state.news.push({ ...body, id: `n${state.nextId++}`, season: state.season, matchday: state.matchday } as NewsItem);
@@ -52,7 +53,8 @@ export function newsFromResults(
   after.forEach((table, d) => {
     const leader = table[0];
     if (leader && before[d]?.[0] && before[d]![0]!.teamId !== leader.teamId && state.matchday > 2) {
-      addNews(state, { kind: 'leader', team: nameOf(state, leader.teamId), division: d }, cfg);
+      const kind = newcomerLead(state, d, leader.teamId) ? 'newcomerLeads' : 'leader';
+      addNews(state, { kind, team: nameOf(state, leader.teamId), division: d }, cfg);
     }
     for (const row of table) {
       let wins = 0;
@@ -62,6 +64,7 @@ export function newsFromResults(
       }
     }
   });
+  for (const body of weeklyStories(state, after, cfg)) addNews(state, body, cfg);
 }
 
 /** Most valuable creatures of the league (top 10 %), for star news. */

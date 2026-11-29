@@ -140,6 +140,10 @@ export const FR_SPECIES: Record<string, SpeciesText> = {
   'giant-flytrap': { name: 'Dionée géante', plural: 'Dionées géantes', the: 'la dionée', fem: true, description: 'Une plante carnivore haute comme un ogre, enracinée dans le sable : elle se referme sur tout ce qui approche, et le digère.' },
   pangolin: { name: 'Pangolin cuirassé', plural: 'Pangolins cuirassés', the: 'le pangolin', fem: false, description: 'Des écailles sur des écailles : les lames glissent dessus, et roulé en boule, presque rien ne passe.' },
   'giant-crab': { name: 'Crabe géant', plural: 'Crabes géants', the: 'le crabe', fem: false, description: 'Deux grandes pinces derrière une carapace : il rend chaque coup et ne lâche jamais ce qu’il attrape.' },
+  lynx: { name: 'Lynx', plural: 'Lynx', the: 'le lynx', fem: false, description: 'Un lynx pâle des neiges dont le regard traverse les murs, dit-on ; il prête ses yeux à ses alliés, qui manquent alors bien moins leurs coups.' },
+  chameleon: { name: 'Caméléon', plural: 'Caméléons', the: 'le caméléon', fem: false, description: 'Ses yeux tournent dans tous les sens à la fois : il voit chaque ouverture avant tout le monde, la signale à ses alliés, puis se fond dans le sable.' },
+  vulture: { name: 'Vautour', plural: 'Vautours', the: 'le vautour', fem: false, description: 'Il tournoie au-dessus de l’arène avant le premier coup : son ombre montre à ses alliés où l’adversaire va céder, et leurs coups trouvent les points vitaux.' },
+  totem: { name: 'Totem', plural: 'Totems', the: 'le totem', fem: false, description: 'Un poteau sculpté où vivent les esprits des chasseurs d’autrefois : il ne bouge guère, mais ceux qui combattent à son pied frappent là où ça tue.' },
 };
 
 export const FR_ABILITIES: Record<string, { name: string; verb: string; description: string }> = {
@@ -202,7 +206,7 @@ export const FR_ABILITIES: Record<string, { name: string; verb: string; descript
   rake: { name: 'Griffure', verb: 'griffe', description: 'Passage rapide et tranchant.' },
   screech: { name: 'Cri strident', verb: 'lance un cri strident contre', description: 'Un hurlement assourdissant qui ralentit tous les adversaires.' },
   'chill-touch': { name: 'Toucher glacial', verb: 'pose une main glacée sur', description: 'Un froid qui s’insinue jusque dans l’âme et peut saper ses forces.' },
-  'shadow-bolt': { name: 'Trait d’ombre', verb: 'lance un trait d’ombre sur', description: 'Les ténèbres faites projectile.' },
+  'shadow-bolt': { name: 'Trait d’ombre', verb: 'lance un trait d’ombre sur', description: 'Un trait de ténèbres pures, projeté avec force.' },
   'life-drain': { name: 'Drain de vie', verb: 'vampirise', description: 'Vole la vitalité de la cible.' },
   dread: { name: 'Effroi', verb: 'instille l’effroi chez', description: 'Des murmures funestes qui blessent un peu et brisent le moral.' },
   'branch-slam': { name: 'Coup de branche', verb: 'abat une branche massive sur', description: 'Comme se prendre une forêt sur la tête.' },
@@ -563,6 +567,25 @@ export const FR_ABILITIES: Record<string, { name: string; verb: string; descript
   'vice-grip': { name: 'Étau', verb: 'serre comme un étau', description: 'Tient un adversaire : il peut perdre son prochain tour.' },
   'sideways-scuttle': { name: 'Pas de côté', verb: 'file de côté hors de portée', description: 'Difficile à toucher pendant 2 rounds.' },
   'tide-shell': { name: 'Carapace des marées', verb: 'scelle sa carapace sous une pellicule d’eau de mer', description: 'Une barrière qui absorbe les dégâts.' },
+  // Vague 8
+  'lynx-claws': { name: 'Griffes de lynx', verb: 'lacère de ses griffes silencieuses', description: 'Rapide, sûr et silencieux.' },
+  'lend-sight': { name: 'Regard prêté', verb: 'prête son regard des esprits pour guider', description: 'Un allié voit par ses yeux : vise bien mieux pendant 3 rounds.' },
+  'spirit-gaze': { name: 'Regard des esprits', verb: 'transperce de son regard des esprits', description: 'Un regard pâle qui brûle et peut mettre à nu la garde de l’adversaire.' },
+  'moon-eyes': { name: 'Yeux de lune', verb: 'ouvre ses yeux de lune sur l’arène', description: 'Chaque allié partage son regard : vise bien mieux pendant 3 rounds.' },
+  'tongue-lash': { name: 'Coup de langue', verb: 'darde sa longue langue sur', description: 'Plus vif que l’œil, et il ne rate jamais sa mouche.' },
+  'call-the-openings': { name: 'Signaler les failles', verb: 'fait tourner ses yeux et signale chaque faille', description: 'Chaque allié vise bien mieux pendant 3 rounds.' },
+  'sticky-tongue': { name: 'Langue collante', verb: 'attrape sur sa langue collante et ramène', description: 'Un adversaire pris en seconde ligne est traîné en première ligne.' },
+  'colour-shift': { name: 'Changement de couleur', verb: 'change de couleur et se fond dans le sable', description: 'Hors de vue pendant 2 rounds ; sa prochaine attaque frappe plus fort.' },
+  'dazzling-hues': { name: 'Couleurs éblouissantes', verb: 'fait chatoyer des couleurs éblouissantes devant', description: 'Malédiction : l’adversaire rate plus souvent et place moins de coups critiques jusqu’à la prochaine pause.' },
+  'carrion-beak': { name: 'Bec charognard', verb: 'déchire de son bec crochu', description: 'Va droit aux parties tendres.' },
+  'circling-omen': { name: 'Présage tournoyant', verb: 'tournoie au-dessus de l’arène, son ombre désignant les plus faibles', description: 'Chaque allié place bien plus de coups critiques pendant 3 rounds.' },
+  'pick-the-bones': { name: 'Nettoyer les os', verb: 'fond sur', description: 'Bien plus de dégâts sur un adversaire gravement blessé.' },
+  'ill-omen': { name: 'Mauvais présage', verb: 'se pose et attend, les yeux fixés sur', description: 'L’adversaire sent venir sa fin : moral écrasé, il peut être terrifié.' },
+  'ancestral-flame': { name: 'Flamme ancestrale', verb: 'projette une flamme ancestrale sur', description: 'Le feu des chasses d’autrefois, qui brûle encore.' },
+  'ancestral-ward': { name: 'Garde des ancêtres', verb: 'appelle les ancêtres à protéger', description: 'Une barrière d’esprits absorbe les dégâts pour un allié.' },
+  'spirit-wail': { name: 'Plainte des esprits', verb: 'fait hurler les esprits de la chasse contre', description: 'Chaque visage sculpté crie : chaque adversaire est ébranlé et peut être terrifié.' },
+  'hunters-spirit': { name: 'Esprit du chasseur', verb: 'éveille l’esprit d’un grand chasseur chez', description: 'Un allié place bien plus de coups critiques pendant 3 rounds.' },
+  bonfire: { name: 'Brasier rituel', verb: 'allume le brasier rituel sous', description: 'Des flammes sur toute la première ligne adverse ; chaque adversaire peut brûler.' },
 };
 
 export const FR_EFFECTS: Record<string, { name: string; noun: string; description: string }> = {
@@ -643,6 +666,8 @@ export const FR_EFFECTS: Record<string, { name: string; noun: string; descriptio
   rooted: { name: 'Enraciné', noun: 'les racines', description: 'Des racines profondes : encaisse une partie de chaque coup, mais agit un peu plus tard.' },
   'overlapping-scales': { name: 'Écailles imbriquées', noun: 'les écailles', description: 'Des plaques sur des plaques : 15 % de dégâts en moins au contact et à distance (les sorts le touchent normalement).' },
   'rolled-up': { name: 'En boule', noun: 'la boule', description: 'Roulé en boule cuirassée : 45 % de dégâts en moins au contact et à distance, mais agit plus tard.' },
+  'keen-sighted': { name: 'Œil affûté', noun: 'l’œil affûté', description: 'Voit chaque ouverture : vise bien mieux (+15 % pour toucher).' },
+  'killer-instinct': { name: 'Instinct de tueur', noun: 'l’instinct de tueur', description: 'Sait où l’adversaire va céder : place bien plus de coups critiques (+25 %).' },
 };
 
 export const FR_TRAITS: Record<string, { name: string; description: string }> = {

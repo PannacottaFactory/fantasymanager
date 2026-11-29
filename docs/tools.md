@@ -20,6 +20,7 @@ Every CLI sim and browser check script. Sims print to the terminal; browser scri
 | `npm run sim:ai -- --matches 300 --seasons 6` | AI management vs plain, temperaments, a season per difficulty (`--season-only`) |
 | `npm run sim:board -- --worlds 10 --seasons 2` | board, supporters & star requests over seasons on autopilot: weeks per mood / tier, ultimatums, tickets, requests per kind, per difficulty |
 | `npm run sim:career -- --worlds 8 --seasons 4` | career mode on autopilot: sackings (ultimatum / verdict), job offers, manager reputation & division per season (`--policy climb` takes offers) |
+| `npm run sim:climb -- --worlds 8 --seasons 10 --lost 0,2,3` | catch-up: the player's own stable (no career moves), passive for `--lost` seasons then active (sessions, one starter upgrade a week when affordable, surplus sold); per season division, place, top-5 ability vs the 3 strongest D1 stables and D1 middle, treasury vs D1 top 3 |
 | `npm run sim:facility -- --worlds 8 --seasons 2` | weight of the training ground: same worlds with the player's ground forced to 0–3 (sessions, attribute points, league points, position) |
 | `npm run sim:levers -- --matches 400` | weight of each manager decision (orders, lines, roles, bench, fatigue, breaks) at equal squads; `--only a,b` (label words) · `--set path=v,…` config variant |
 | `npm run sim:talks -- --matches 600` | team talks: each talk / reading the game / a random talk vs no talk, per situation (tired, shaken, vs ranged, vs brutes), opponent silent or reading; `--set` |
@@ -38,3 +39,8 @@ Quality tiers: `novice | regional | professional | elite | legendary`.
 
 Other browser checks (dev server running): `scripts/board-check.mjs`, `scout-check.mjs`, `career-check.mjs`, `live-check.mjs`,
 `sheet-shots.mjs`, `species-check.mjs`, `style-shots.mjs` + `style-diff.mjs` (see their header comment for arguments).
+
+Trailer (dev server running on 5179, ffmpeg on the PATH, ~2 min to film + ~2 min to edit):
+`node scripts/trailer/record.mjs <dir> [url] [fr|en]` films the scripted tour (title cards, cursor, captions as PNGs,
+`manifest.json`), `node scripts/trailer/music.mjs <dir>` synthesizes a score hitting the cuts, `node scripts/trailer/build.mjs <dir> [name]`
+edits it (30 fps, eased zooms, captions faded) into `<dir>/<name>.mp4`. Output folder `trailer-out/` is git-ignored.

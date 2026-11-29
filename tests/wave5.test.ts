@@ -78,9 +78,11 @@ describe('wave 5 mechanics', () => {
     const t = c.active(1)[0]!;
     const orders = c.sides[1].orders;
     const before = mitigation(t, 'melee', orders, DEFAULT_CONFIG);
+    // Its own passives may already change its armour: only the doses of corrosion count here.
+    const own = effectMod(t, 'mitigation');
     addEffect(c, t, 'corroded', 9);
     expect(t.effects.find((e) => e.id === 'corroded')!.stacks).toBe(4);
-    expect(effectMod(t, 'mitigation')).toBeCloseTo(EFFECTS.corroded!.mods!.mitigation! * 4);
+    expect(effectMod(t, 'mitigation') - own).toBeCloseTo(EFFECTS.corroded!.mods!.mitigation! * 4);
     expect(mitigation(t, 'melee', orders, DEFAULT_CONFIG)).toBeLessThan(before);
   });
 

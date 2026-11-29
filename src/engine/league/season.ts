@@ -37,6 +37,7 @@ import { initEconomy } from '../economy/setup.ts';
 import { ageing, initTraining, refreshCoachMarket, weeklyCoachMarket, releaseYouth, snapshotSeasonStart, trainingReport, weeklyTraining, youthIntake } from '../progression/training.ts';
 import { divisionFixtures, divisionOf } from './divisions.ts';
 import { pushMessage } from './messages.ts';
+import { championStory, movementStories, newChronicleSeason, pointsRecords, rememberSeason } from './chronicle.ts';
 import { addNews, divisionTables, isStar, newsFromResults } from './news.ts';
 import { matchdayCount, roundRobin } from './schedule.ts';
 import { computeStandings } from './standings.ts';
@@ -555,9 +556,12 @@ function endOfLeague(next: GameState, cfg: GameConfig) {
   seasonPrizes(next, cfg);
   const tables = divisionTables(next, cfg);
   tables.forEach((table, d) => {
-    addNews(next, { kind: 'champion', team: teamById(next, table[0]!.teamId).name, division: d }, cfg);
-    awardTrophy(next, table[0]!.teamId, { def: 'league', division: d }, cfg);
+    const champion = table[0]!.teamId;
+    addNews(next, { kind: 'champion', team: teamById(next, champion).name, division: d, ...championStory(next, d, champion, cfg) }, cfg);
+    awardTrophy(next, champion, { def: 'league', division: d }, cfg);
   });
+  for (const body of pointsRecords(next, tables, cfg)) addNews(next, body, cfg);
+  rememberSeason(next, tables, cfg);
   const div = playerDivision(next);
   const table = tables[div]!;
   const pos = table.findIndex((r) => r.teamId === next.playerTeamId) + 1;
@@ -676,6 +680,7 @@ function promoteAndRelegate(next: GameState, cfg: GameConfig) {
     next.divisions[d + 1] = next.divisions[d + 1]!.filter((id) => !up.includes(id)).concat(down);
     addNews(next, { kind: 'promotion', teams: up.map((id) => teamById(next, id).name), division: d }, cfg);
     addNews(next, { kind: 'relegation', teams: down.map((id) => teamById(next, id).name), division: d + 1 }, cfg);
+    for (const body of movementStories(next, d, up, down)) addNews(next, body, cfg);
     if (up.includes(next.playerTeamId)) {
       pushMessage(next, { kind: 'promoted', division: d });
       moveFans(next, cfg.club.fans.events.promoted, cfg);
@@ -697,6 +702,7 @@ export function startNextSeason(state: GameState, cfg: GameConfig = DEFAULT_CONF
   careerSeasonReview(next, cfg);
   promoteAndRelegate(next, cfg);
   next.season++;
+  newChronicleSeason(next);
   next.matchday = 1;
   next.fixtures = seasonFixtures(next.worldSeed, next.season, next.divisions, cfg);
   next.lastMatch = null;

@@ -35,6 +35,11 @@ const MATCHES = [
     [['dune-shark', 'sand-dive'], ['sacred-scarab', 'sun-seal'], ['giant-porcupine', 'quill-storm'], ['smilodon', 'stalk'], ['cultist', 'dark-pact']],
     [['giant-crab', 'claw-guard'], ['pangolin', 'roll-up'], ['giant-flytrap', 'snap-shut'], ['abyssal-angler', 'lure-light'], ['scarecrow', 'stand-watch']],
   ],
+  // Wave 8
+  [
+    [['lynx', 'lend-sight'], ['chameleon', 'call-the-openings'], ['orc', 'axe-swing'], ['elf', 'aimed-shot'], ['troll', 'club-smash']],
+    [['vulture', 'circling-omen'], ['totem', 'hunters-spirit'], ['minotaur', 'horn-gore'], ['centaur', 'lance-charge'], ['goblin', 'stab']],
+  ],
 ];
 
 /** Basic attack of each species above (equipped with its skill). */
@@ -47,6 +52,8 @@ const BASIC = {
   mammoth: 'mammoth-stomp', 'war-rhino': 'horn-thrust', 'dream-sloth': 'dream-haze', reaper: 'scythe-sweep', 'storm-jelly': 'static-sting',
   'dune-shark': 'sand-jaws', 'sacred-scarab': 'mandible-clip', 'giant-porcupine': 'quill-jab', smilodon: 'saber-fangs', cultist: 'ritual-flame',
   'giant-crab': 'pincer-snap', pangolin: 'scale-claws', 'giant-flytrap': 'snapping-maw', 'abyssal-angler': 'needle-teeth', scarecrow: 'pitchfork',
+  lynx: 'lynx-claws', chameleon: 'tongue-lash', vulture: 'carrion-beak', totem: 'ancestral-flame',
+  orc: 'axe-swing', elf: 'longbow', troll: 'club-smash', minotaur: 'horn-gore', centaur: 'recurve-bow', goblin: 'stab',
 };
 
 const browser = await chromium.launch();

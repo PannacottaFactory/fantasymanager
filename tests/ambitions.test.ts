@@ -17,8 +17,10 @@ describe('ambitions', () => {
     for (const id of done) expect(AMBITION_IDS).toContain(id);
     const msgs = g.inbox.filter((m) => m.kind === 'ambition');
     expect(msgs.length).toBe(done.length);
-    // A season of matches almost surely brings a first win.
-    expect(done).toContain('firstWin');
+    // A first win is logged exactly when the player won a match (the starting squad is drawn: it may win none).
+    const me = g.playerTeamId;
+    const won = g.fixtures.some((f) => f.result && ((f.home === me && f.result.winner === 0) || (f.away === me && f.result.winner === 1)));
+    expect(done.includes('firstWin')).toBe(won);
   }, 30000);
 
   it('taking a job is no promotion, and the new stable’s wins before the manager came do not count', () => {

@@ -21,6 +21,8 @@ const ROT = ['#e9f5c8', '#9fbf5a', '#5a6e2a', '#2a2a14'];
 const STRING = ['#f0e6ff', '#b9a3e0', '#6e5596', '#2e2340'];
 const SHELL = ['#e8fbff', '#9fe0e6', '#4fa8b3', '#1f5a63'];
 const BEES = ['#fff6c4', '#ffd84a', '#c98500', '#3a2a08'];
+const AIM = ['#ffffff', '#d8f3ff', '#7fd0f0', '#2f7fa8'];
+const KEEN = ['#fff4e0', '#ffc070', '#e8603a', '#7a1f14'];
 
 
 type Emit = Partial<Particle> & { palette: readonly string[] };
@@ -115,6 +117,21 @@ export function playMark(fx: FxCanvas, m: Mark) {
         fx.emit({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d * 0.6, vx: -Math.cos(a) * d * 2.2, vy: -Math.sin(a) * d * 1.3, palette: PALETTES.earth, life: 0.45, size: rand(3, 6), shape: 'chunk', vr: rand(-8, 8), grow: 0.6, drag: 1 });
       });
       fx.add(new Ring(c, PALETTES.earth[1]!, 56, 600, 5));
+      break;
+    case 'aim':
+      // A sight that closes on the creature: two rings tightening, sparks drawn to the centre.
+      fx.add(new Ring(c, AIM[1]!, 62, 620, 2, true));
+      fx.add(new Ring(c, AIM[2]!, 40, 480, 2, true));
+      repeat(12, (i) => {
+        const a = (i / 12) * Math.PI * 2;
+        fx.emit({ x: c.x + Math.cos(a) * 54, y: c.y + Math.sin(a) * 40, vx: -Math.cos(a) * 110, vy: -Math.sin(a) * 80, palette: AIM, life: 0.45, size: rand(2, 3), shape: 'spark', drag: 0.95 });
+      });
+      break;
+    case 'keen':
+      // A cold glint along an edge: a quick flash, then red-gold sparks.
+      fx.add(new Flash(c, '#ffd2a0', 90, false));
+      fx.add(new Slash(c, KEEN, false, { n: 1, r: 26, gap: 0 }));
+      repeat(14, () => on({ vx: rand(-60, 60), vy: rand(-140, -50), palette: KEEN, life: rand(0.4, 0.7), size: rand(2, 4), shape: 'spark', drag: 0.96 }, 'middle'));
       break;
     case 'rally':
       fx.add(new Ring(c, GOLD[2]!, 50, 600, 3));

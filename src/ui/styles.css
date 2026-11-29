@@ -358,6 +358,7 @@ table.data tr.warn-row td { background: color-mix(in srgb, var(--bad) 12%, trans
 .tag.bad { color: var(--bad); }
 .tag.warn { color: var(--warn); }
 .tag.accent { color: var(--accent); }
+.tag.good { color: var(--good); }
 .elem { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 2px; vertical-align: middle; }
 
 /* Bars */
@@ -616,8 +617,8 @@ table.fixtures td.winner { font-weight: 700; }
 }
 .skill.cd { filter: saturate(0.4); }
 .skill .cdn { position: relative; z-index: 1; font: 700 var(--fs-xs) var(--font-mono); color: var(--text); }
-.skill.tired { opacity: 0.45; }
 .skill .chg { position: relative; z-index: 1; font: 700 var(--fs-xs) var(--font-mono); color: var(--gold); }
+.skill.tired { opacity: 0.45; }
 .skill.used { animation: skill-used 0.7s ease-out; }
 @keyframes skill-used {
   0% { box-shadow: 0 0 0 0 var(--c); background: var(--c); color: #fff; }
@@ -726,6 +727,8 @@ ul.news li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px;
 }
 .tutorial-body { font-size: var(--fs-base); line-height: 1.45; color: var(--text); }
 @media (prefers-reduced-motion: reduce) { .tutorial-ring { animation: none; } }
+.test-notice { display: flex; align-items: center; gap: var(--sp-2); }
+.test-notice .chip { margin-right: 0; white-space: nowrap; }
 .help-btn { font-weight: 800; width: 30px; border-radius: 50%; }
 .help-section h3 { margin-bottom: 6px; }
 .help-section p { margin: 0 0 8px; line-height: 1.5; }
@@ -1128,6 +1131,8 @@ ul.news li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px;
 .aura-evasive { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); animation: aura-pulse 1s ease-in-out infinite; }
 .aura-regen { box-shadow: inset 0 0 10px rgb(90 210 110 / 0.35); }
 .aura-rally { box-shadow: 0 0 8px rgb(230 190 80 / 0.5); }
+.aura-aim { box-shadow: 0 0 0 1px rgb(127 208 240 / 0.55), 0 0 8px rgb(127 208 240 / 0.35); }
+.aura-keen { box-shadow: inset 0 0 0 1px rgb(255 160 90 / 0.5), 0 0 8px rgb(232 96 58 / 0.35); }
 .aura-curse { box-shadow: inset 0 0 14px 2px rgb(130 50 200 / 0.5); animation: aura-pulse 2s ease-in-out infinite; }
 .aura-sapped { box-shadow: inset 0 0 10px rgb(80 140 160 / 0.45); }
 .aura-charm { box-shadow: 0 0 10px 2px rgb(240 110 170 / 0.55), inset 0 0 10px rgb(255 180 210 / 0.35); animation: aura-pulse 1.1s ease-in-out infinite; }
@@ -1136,14 +1141,14 @@ ul.news li { display: flex; gap: 10px; align-items: baseline; padding: 6px 10px;
 .aura-burrow { opacity: 0.55; filter: sepia(0.6); }
 .aura-images { box-shadow: -6px 0 0 -2px rgb(220 235 255 / 0.35), 6px 0 0 -2px rgb(220 235 255 / 0.35); animation: aura-pulse 1.3s ease-in-out infinite; }
 .aura-riposte { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55), 0 0 8px rgb(255 255 255 / 0.3); }
-@keyframes aura-flicker { from { opacity: 0.6; } to { opacity: 1; } }
-@keyframes aura-pulse { 50% { opacity: 0.45; } }
-@keyframes aura-spin { from { transform: translateX(-50%) rotate(0); } to { transform: translateX(-50%) rotate(360deg); } }
 .aura-ink { box-shadow: inset 0 0 18px 4px rgb(10 12 20 / 0.6); }
 .aura-necro { box-shadow: inset 0 0 14px 2px rgb(120 150 60 / 0.5); animation: aura-pulse 1.8s ease-in-out infinite; }
 .aura-strings { background: repeating-linear-gradient(90deg, transparent 0 24%, rgb(160 130 210 / 0.35) 24% 25%); }
 .aura-ward { box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent), inset 0 0 10px color-mix(in srgb, var(--gold) 30%, transparent); }
 .aura-shelter { box-shadow: 0 0 0 2px rgb(110 200 210 / 0.5), inset 0 0 10px rgb(110 200 210 / 0.25); }
+@keyframes aura-flicker { from { opacity: 0.6; } to { opacity: 1; } }
+@keyframes aura-pulse { 50% { opacity: 0.45; } }
+@keyframes aura-spin { from { transform: translateX(-50%) rotate(0); } to { transform: translateX(-50%) rotate(360deg); } }
 @keyframes aura-tremble { 25% { transform: translateX(-1px); } 75% { transform: translateX(1px); } }
 /* Result banner */
 .round-banner .big.win { animation: banner-pop 0.7s cubic-bezier(.2, 1.6, .4, 1) both; color: var(--gold); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 50%, transparent); }
@@ -1912,6 +1917,21 @@ tr.comp-row-bracket > td { padding: 8px 4px 14px; }
 .news-icon.n-starInjury, .news-icon.n-relegation { color: var(--bad); }
 .news-icon.n-promotion { color: var(--good); }
 .news-icon.n-death, .news-icon.n-retirement { color: #b48cf0; }
+.news-icon.n-rise, .news-icon.n-newcomerLeads { color: var(--good); }
+.news-icon.n-fall, .news-icon.n-holderStruggles { color: var(--bad); }
+.news-icon.n-titleRace { color: #e0a63c; }
+.news-icon.n-pointsRecord { color: var(--gold); }
+.news-when { font-size: var(--fs-sm); white-space: nowrap; }
+/* Gazette (News › This week): a masthead, the lead story, then the week's briefs. */
+.gazette { display: flex; flex-direction: column; gap: var(--sp-3); }
+.gz-mast { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; padding-bottom: var(--sp-2); border-bottom: 2px solid var(--border); color: var(--muted); }
+.gz-title { font-size: var(--fs-2xl); letter-spacing: 0.06em; color: var(--text); }
+.gz-stepper { margin-left: auto; display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-md); color: var(--text); }
+.gz-lead { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-2) 0 var(--sp-3); border-bottom: 1px solid var(--border); }
+.gz-lead .news-icon { font-size: var(--fs-2xl); width: auto; }
+.gz-head { font-size: var(--fs-xl); line-height: 1.2; color: var(--text); }
+.gz-body { margin: var(--sp-1) 0 0; font-size: var(--fs-base); line-height: 1.5; color: var(--text); }
+.gz-also { font-size: var(--fs-md); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
 
 @media (max-width: 1100px) {
   .topbar { flex-wrap: wrap; row-gap: 4px; }
@@ -1936,11 +1956,29 @@ tr.comp-row-bracket > td { padding: 8px 4px 14px; }
 .dialog.wide { width: min(1240px, 100%); }
 .break-orders { align-items: flex-end; padding: 6px 0; }
 .break-hint { font-size: var(--fs-sm); align-self: center; cursor: help; }
-/* Substitute cell: the button, then who comes on (its role, line and order are set on its card). */
-.sub-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 300px; }
-.sub-cell select { max-width: 190px; text-overflow: ellipsis; }
+/* The break window: as wide as the screen allows, so the substitute fits on the line of the creature it replaces. */
+.dialog.wide.break-dialog { width: min(1640px, calc(100vw - 24px)); }
+/* Held at the top, not centred: a substitute card growing must not move the window. */
+.overlay > .dialog.break-dialog { align-self: start; }
+/* Substitute cell: the button, then who comes on with its basics (line and role details on its card). */
+.sub-cell { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+/* The column keeps the room of a substitute from the start: choosing one moves nothing on the line. */
+.break-dialog td.sub-td { width: 38rem; position: relative; }
+.break-dialog td.sub-td > .sub-cell { position: absolute; inset: 0 var(--sp-2); }
+.sub-in-line { flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-2); border-radius: var(--r-sm); background: color-mix(in srgb, var(--home) 10%, transparent); }
+.sub-in-line .sub-in-name { flex: 1 1 0; width: 0; min-width: 4rem; max-width: 9rem; text-overflow: ellipsis; font-weight: 600; color: var(--home); }
+.sub-in-role { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.sub-in-bar { width: 3rem; flex: none; }
+.sub-in-morale { white-space: nowrap; font-size: var(--fs-md); }
+.sub-cancel { padding-inline: var(--sp-2); }
 /* Order column of a creature being replaced: it is the order of the one coming on. */
 select.incoming { border-color: var(--home); }
+table.data tr.swap-row td { background: color-mix(in srgb, var(--home) 7%, transparent); }
+/* The leaving creature's figures fade: what counts now is on the right. */
+table.data tr.swap-row td:not(.sub-td) > * { opacity: 0.5; }
+.swap-arrow { color: var(--home); font-weight: 700; }
+table.data tr.swap-row td:first-child { box-shadow: inset 3px 0 0 var(--home); }
+.bench-card .bc-swap { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: var(--fs-sm); color: var(--home); padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--home) 35%, transparent); }
 
 .kind-icon { display: inline-flex; vertical-align: -0.12em; }
 .dom-icon { display: inline-flex; vertical-align: -0.15em; }
@@ -2094,6 +2132,8 @@ table.data tr.ko-row .tag { background: var(--bad); color: #fff; border-color: v
 .settings-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .settings-label { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .settings-sep { height: 1px; background: var(--border); margin: 0 -16px; }
+.settings-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.settings-foot small { font-size: var(--fs-xs); }
 /* Segmented choice: equal cells, the chosen one lifted. */
 .opt-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border-radius: var(--r-md);
   background: color-mix(in srgb, var(--bg) 60%, var(--panel)); border: 1px solid var(--border); }
@@ -2111,6 +2151,7 @@ table.data tr.ko-row .tag { background: var(--bad); color: #fff; border-color: v
 .text-sizes button { min-height: 1.8rem; padding: 2px 4px; }
 .ts-a.s0 { font-size: var(--fs-sm); } .ts-a.s1 { font-size: var(--fs-md); } .ts-a.s2 { font-size: var(--fs-lg); }
 .retro-opts button { min-height: 1.8rem; padding: 3px 4px; }
+.font-opts { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); }
 .retro-opts .rf-titles small { font-family: 'Silkscreen', monospace; }
 .retro-opts .rf-terminal small { font-family: 'VT323', monospace; font-size: var(--fs-md); }
 .retro-opts .rf-pixel small { font-family: 'Pixelify Sans', monospace; }
@@ -2453,6 +2494,8 @@ button.bst-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(
 }
 .diff-card .muted { font-size: var(--fs-xs); line-height: 1.3; }
 .start-links { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; font-size: var(--fs-md); margin: 0; }
+.start-links .link { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.start-notice { text-align: center; font-size: var(--fs-sm); margin: 0; }
 /* Short screens: the tagline and the ornament step aside, descriptions keep one line. */
 @media (max-height: 860px) {
   .start-ornament { display: none; }
@@ -2464,6 +2507,7 @@ button.bst-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(
 }
 @media (max-height: 800px) {
   .start { gap: 8px; }
+  .new-card ~ .start-pitch { display: none; }
   .start-card { padding-top: 16px; padding-bottom: 10px; }
   .crest-emblems { max-height: 110px; }
   .crest-emblem { height: 26px; }
@@ -2479,7 +2523,6 @@ button.bst-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(
 .dash-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 /* Card links (« Effectif → »): quiet until hovered. */
 /* Dashboard: cards of a row share their height; a little more air. */
-  .new-card ~ .start-pitch { display: none; }
 .dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: stretch; }
 .dash-card { display: flex; flex-direction: column; animation: fadein 0.4s ease-out both; gap: 10px; }
 /* Tables: lighter separators, a little more height per row. */
@@ -2774,7 +2817,19 @@ table.comp-list tr.comp-row td:first-child { border-left: 0; box-shadow: inset 3
 .sheet-skills .skill-sub { margin-top: 0; }
 .sk-help { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; cursor: help;
   font-size: var(--fs-sm); font-weight: 700; color: var(--muted); border: 1px solid var(--border); background: var(--panel-2); }
-.passive-line { font-size: var(--fs-md); padding: 6px 10px; border-radius: var(--r-md); background: var(--panel-2); border: 1px dashed var(--border); }
+/* Innate trait: set apart from the equippable skills (gold, no card frame of its own, separated by a rule). */
+.passive-box { margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  display: flex; flex-direction: column; gap: var(--sp-1); }
+.passive-kicker { font-size: var(--fs-2xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
+.passive-line { display: flex; gap: var(--sp-2); align-items: flex-start; font-size: var(--fs-md); padding: 6px 10px; border-radius: var(--r-md);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 14%, var(--panel-2)), var(--panel-2) 70%);
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--border)); }
+.passive-icon { flex: none; color: var(--gold); display: grid; place-items: center; padding-top: 2px; }
+.passive-body { min-width: 0; }
+.passive-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.passive-on { font-size: var(--fs-2xs); color: var(--gold); white-space: nowrap; padding: 0 var(--sp-1); border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); line-height: 1.5; }
+.passive-desc { color: var(--muted); margin-top: 2px; line-height: 1.3; }
 /* Contract, compact: what it costs and when it ends, then extend / sell / release on two short rows. */
 .contract-panel { gap: 6px; padding: 8px 10px; font-size: var(--fs-md); }
 .contract-panel .cp-head, .contract-panel .cp-renew, .contract-panel .cp-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -3382,7 +3437,10 @@ table.comp-list tr.comp-row td:first-child { border-left: 0; box-shadow: inset 3
 .slot-text .muted { font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot-text small { font-size: var(--fs-xs); }
 .slot-actions { display: flex; gap: 6px; align-items: center; margin-top: auto; }
-.slot-del { color: var(--faint); }
+.slot-del, .slot-export { color: var(--faint); }
+.slot-export:hover { color: var(--accent); }
+/* The save-arrow icon points down (import); flipped, it points up for export. */
+.slot-export .gicon { transform: scaleY(-1); }
 .slot-del:hover { color: var(--bad); }
 .slot-card.empty { align-items: center; justify-content: center; text-align: center; gap: 4px; cursor: pointer; font: inherit; color: var(--muted);
   background: color-mix(in srgb, var(--panel) 55%, transparent); border: 1px dashed var(--border-strong); box-shadow: none; transition: border-color 0.15s, color 0.15s; }
@@ -4622,7 +4680,9 @@ table.hn-table tr.champ td { background: color-mix(in srgb, var(--gold) 8%, tran
 
 /* Trait chip: hover card with the exact effects (portal on <body>, fixed, above dialogs). */
 .trait-chip { cursor: help; }
-.trait-chip .new-badge { margin-left: var(--sp-1); }
+/* « New » sits beside the chip, not inside it; the wrapper keeps both on the same line. */
+.trait-chip-wrap { display: inline-flex; align-items: center; gap: 3px; }
+.new-badge.trait-new { padding: 0 4px; font-size: var(--fs-2xs); line-height: 1.4; letter-spacing: 0.03em; vertical-align: 0; }
 .trait-log { font-size: var(--fs-xs); margin-top: var(--sp-1); }
 .trait-pop {
   position: fixed; z-index: 60; width: max-content; max-width: min(16rem, calc(100vw - 16px)); pointer-events: none;

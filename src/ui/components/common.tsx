@@ -245,7 +245,7 @@ function HoverChip({ cls, name, kind, desc, lines, fresh, icon }: { cls: string;
   const below = at ? at.bottom + 150 < window.innerHeight : true;
   const left = at ? Math.max(8, Math.min(at.left, window.innerWidth - 270)) : 0;
   return (
-    <>
+    <span className="trait-chip-wrap">
       <span
         className={`chip ${cls} trait-chip`}
         tabIndex={0}
@@ -257,12 +257,12 @@ function HoverChip({ cls, name, kind, desc, lines, fresh, icon }: { cls: string;
       >
         {icon && <UiIcon name={icon} size="0.9em" />}
         {name}
-        {fresh && (
-          <span className="new-badge" title={t('trait.newTip')}>
-            {t('trait.new')}
-          </span>
-        )}
       </span>
+      {fresh && (
+        <span className="new-badge trait-new" title={t('trait.newTip')}>
+          {t('trait.new')}
+        </span>
+      )}
       {at &&
         createPortal(
           <div className={`trait-pop ${cls}`} role="tooltip" style={below ? { left, top: at.bottom + 6 } : { left, bottom: window.innerHeight - at.top + 6 }}>
@@ -281,7 +281,7 @@ function HoverChip({ cls, name, kind, desc, lines, fresh, icon }: { cls: string;
           </div>,
           document.body,
         )}
-    </>
+    </span>
   );
 }
 

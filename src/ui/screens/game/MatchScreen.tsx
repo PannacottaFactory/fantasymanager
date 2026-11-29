@@ -170,18 +170,6 @@ function PreMatch({ game, match }: { game: GameState; match: MatchFlow }) {
           {!canFill && <p className="faint">{t('bench.noneLeft')}</p>}
         </Modal>
       )}
-      <section className="panel talk-panel" data-tip="talk">
-        <div className="panel-head">
-          <h3>{t('talk.heading')}</h3>
-          <span className="muted talk-intro">{t('talk.intro')}</span>
-        </div>
-        <TalkPicker
-          assistant
-          value={mine.tactic.orders.talk}
-          advice={readTalk(preMatchSituation(playerPrepare(mine), opp))}
-          onChange={(talk) => setPlayerTeam({ ...mine, tactic: { ...mine.tactic, orders: { ...mine.tactic.orders, talk } } })}
-        />
-      </section>
       <section className="match-cta" data-tip="prematch">
         <button className="cta-tactics" onClick={() => setScreen('tactics')}>
           <span className="cta-tactics-icon"><UiIcon name="nav-tactics" size="1.2em" /></span>
@@ -218,6 +206,18 @@ function PreMatch({ game, match }: { game: GameState; match: MatchFlow }) {
           </span>
           <i className="mb-switch" aria-hidden="true" />
         </button>
+      </section>
+      <section className="panel talk-panel" data-tip="talk">
+        <div className="panel-head">
+          <h3>{t('talk.heading')}</h3>
+          <span className="muted talk-intro">{t('talk.intro')}</span>
+        </div>
+        <TalkPicker
+          assistant
+          value={mine.tactic.orders.talk}
+          advice={readTalk(preMatchSituation(playerPrepare(mine), opp))}
+          onChange={(talk) => setPlayerTeam({ ...mine, tactic: { ...mine.tactic, orders: { ...mine.tactic.orders, talk } } })}
+        />
       </section>
       <div className="two-cols prematch-lineups">
         <LineupCard team={mine} title={t('match.lineup')} side={0} />

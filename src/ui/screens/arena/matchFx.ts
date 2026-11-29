@@ -60,7 +60,7 @@ export type MarkKind =
   | 'hesitate' | 'swapIn' | 'exhausted' | 'execute' | 'ambush' | 'pack'
   | 'charm' | 'bomb' | 'blast' | 'images' | 'imagePop' | 'undying' | 'burrow' | 'riposte' | 'dispel'
   | 'pull' | 'push' | 'shelter' | 'echo' | 'swarm' | 'tempoSlow' | 'tempoQuick' | 'frenzy' | 'ward' | 'wardBlock'
-  | 'ink' | 'necro' | 'strings' | 'drink' | 'momentum';
+  | 'ink' | 'necro' | 'strings' | 'drink' | 'momentum' | 'aim' | 'keen';
 export interface Mark {
   id: string;
   kind: MarkKind;
@@ -84,7 +84,7 @@ const EFFECT_MARK: Record<string, MarkKind> = {
   charmed: 'charm', possessed: 'charm', 'ticking-bomb': 'bomb', 'seed-pod': 'bomb', haunted: 'bomb', 'mirror-images': 'images',
   'last-stand': 'undying', vowed: 'undying', 'fey-flight': 'evasive', burrowed: 'burrow', submerged: 'burrow', 'sticky-hide': 'riposte', parrying: 'riposte',
   inked: 'ink', sheltered: 'shelter', unstoppable: 'rage', forewarned: 'evasive', necrotic: 'necro', strung: 'strings', sealed: 'ward',
-  'rolled-up': 'stone',
+  'rolled-up': 'stone', 'keen-sighted': 'aim', 'killer-instinct': 'keen',
 };
 export function effectMark(effect: string): MarkKind | undefined {
   return EFFECT_MARK[effect];

@@ -168,3 +168,31 @@ export async function listSlots(): Promise<Record<SlotId, SlotMeta | null>> {
   }
   return out;
 }
+
+/** The saved game of a slot as it is stored (for an exported save file). */
+export async function rawSave(slot: SlotId): Promise<GameState | null> {
+  try {
+    return ((await (await db()).get(STORE, slot)) as GameState | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Writes an imported game into a slot, as it is (its own time played, not the clock of the game in play). Returns false
+ * when the file holds no game this version can load (unknown file, or a save too old to migrate).
+ */
+export async function importGame(raw: unknown, slot: SlotId): Promise<boolean> {
+  let state: GameState | null;
+  try {
+    state = migrateGame(structuredClone(raw));
+    if (state) metaOf(state, slot, 0);
+  } catch {
+    return false;
+  }
+  if (!state) return false;
+  const d = await db();
+  await d.put(STORE, state, slot);
+  await d.put(STORE, metaOf(state, slot, Date.now()), metaKey(slot));
+  return true;
+}
